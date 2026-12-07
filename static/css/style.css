@@ -371,6 +371,15 @@ a.tile-link:hover{text-decoration:none}
 .cell-sub{font-size:.75rem; color:var(--muted); margin-top:.15rem}
 .row-overdue{background:var(--red-bg)}
 .row-delayed{background:var(--orange-bg)}
+
+/* Pagination */
+.pagination{display:flex; align-items:center; justify-content:center; gap:.35rem; flex-wrap:wrap; margin:1.1rem 0 .2rem}
+.page-btn{display:inline-flex; align-items:center; justify-content:center; min-width:34px; height:34px; padding:0 .55rem; border-radius:var(--radius-sm); border:1px solid var(--glass-border); background:var(--glass-strong); color:var(--text); font-weight:700; font-size:.85rem; text-decoration:none; transition:all .15s ease}
+.page-btn:hover{text-decoration:none; border-color:var(--primary); color:var(--primary); background:var(--blue-bg)}
+.page-btn.active{background:var(--accent-grad); color:#fff; border-color:transparent}
+.page-btn.disabled{opacity:.4; pointer-events:none}
+.page-dots{color:var(--muted); padding:0 .2rem}
+.page-info{font-size:.8rem; margin-inline-start:.5rem}
 .due{color:var(--muted)} .due.overdue{color:var(--red); font-weight:800}
 .search-form{flex:1; max-width:22rem}
 

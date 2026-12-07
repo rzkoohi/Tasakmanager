@@ -4,7 +4,7 @@
 <div class="page-head">
   <div>
     <h1>📋 {{ t('all_tasks') }}</h1>
-    <p class="muted" style="margin:.2rem 0 0">{{ t('all_tasks_hint') }} — {{ t('results_for', n=t_num(tasks|length)) }}</p>
+    <p class="muted" style="margin:.2rem 0 0">{{ t('all_tasks_hint') }} — {{ t('results_for', n=t_num(total_filtered)) }}</p>
   </div>
   <a class="btn btn-primary" href="{{ url_for('admin_task_new') }}">＋ {{ t('new_task') }}</a>
 </div>
@@ -70,6 +70,43 @@
   </tbody>
 </table>
 </div>
+
+{% if total_pages > 1 %}
+<nav class="pagination" aria-label="{{ t('pagination') }}">
+  {% if page > 1 %}
+  <a class="page-btn" href="{{ page_url(page - 1) }}" aria-label="{{ t('page_prev') }}">→</a>
+  {% else %}
+  <span class="page-btn disabled">→</span>
+  {% endif %}
+
+  {% set window = [] %}
+  {% for p in range(1, total_pages + 1) %}
+    {% if p == 1 or p == total_pages or (p >= page - 2 and p <= page + 2) %}
+      {% if window.append(p) %}{% endif %}
+    {% endif %}
+  {% endfor %}
+  {% set last = 0 %}
+  {% for p in window %}
+    {% if last and p - last > 1 %}
+    <span class="page-dots">…</span>
+    {% endif %}
+    {% if p == page %}
+    <span class="page-btn active" aria-current="page">{{ t_num(p) }}</span>
+    {% else %}
+    <a class="page-btn" href="{{ page_url(p) }}">{{ t_num(p) }}</a>
+    {% endif %}
+    {% set last = p %}
+  {% endfor %}
+
+  {% if page < total_pages %}
+  <a class="page-btn" href="{{ page_url(page + 1) }}" aria-label="{{ t('page_next') }}">←</a>
+  {% else %}
+  <span class="page-btn disabled">←</span>
+  {% endif %}
+
+  <span class="page-info muted">{{ t('page_of', page=t_num(page), total=t_num(total_pages)) }}</span>
+</nav>
+{% endif %}
 {% else %}
 <div class="empty card">
   <p class="empty-emoji">{% if q or f_member or f_status or f_priority or f_overdue or f_delayed %}🔍{% else %}📭{% endif %}</p>

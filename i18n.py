@@ -167,6 +167,10 @@ STRINGS = {
         "report_unavailable": "ماژول گزارش‌ساز در دسترس نیست.",
         "report_downloaded": "گزارش دانلود شد!",
         "report_failed_short": "تولید گزارش ناموفق بود",
+        "pagination": "صفحه‌بندی",
+        "page_prev": "صفحه قبل",
+        "page_next": "صفحه بعد",
+        "page_of": "صفحه {page} از {total}",
     },
     "en": {
         "app_title": "Team Task Manager",
@@ -333,5 +337,9 @@ STRINGS = {
         "report_unavailable": "Report module is not available.",
         "report_downloaded": "Report downloaded!",
         "report_failed_short": "Report generation failed",
+        "pagination": "Pagination",
+        "page_prev": "Previous page",
+        "page_next": "Next page",
+        "page_of": "Page {page} of {total}",
     },
 }

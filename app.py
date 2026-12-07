@@ -678,19 +678,44 @@ def create_app(test_config=None):
                     x["due_date"] or "9999-12-31", -x["id"])
         filtered.sort(key=sort_key)
 
-        view_tasks = [task_with_meta(x) for x in filtered]
+        # --- pagination ---
+        try:
+            per_page = int(request.args.get("per_page") or "20")
+        except ValueError:
+            per_page = 20
+        per_page = max(5, min(100, per_page))
+        try:
+            page = int(request.args.get("page") or "1")
+        except ValueError:
+            page = 1
+        total_filtered = len(filtered)
+        total_pages = max(1, (total_filtered + per_page - 1) // per_page)
+        page = max(1, min(page, total_pages))
+        start = (page - 1) * per_page
+        page_rows = filtered[start:start + per_page]
+
+        view_tasks = [task_with_meta(x) for x in page_rows]
         for x in view_tasks:
             x["due_jalali"], x["due_indicator"], x["due_n"] = due_info(x, lang)
             x["is_overdue"] = overdue_flag(x)
             x["is_delayed"] = bool(x["delayed"])
             x["can_manage_status"] = True
 
+        # querystring for pagination links (keeps all filters)
+        def page_url(p):
+            args = request.args.to_dict(flat=False)
+            args["page"] = [str(p)]
+            return url_for("admin_tasks", **{
+                k: (v[0] if len(v) == 1 else v) for k, v in args.items()})
+
         return render_template(
             "admin_tasks.html", tasks=view_tasks, members=members,
             statuses=STATUSES, priorities=PRIORITIES,
             q=q, f_member=f_member, f_status=f_status,
             f_priority=f_priority, f_delayed=f_delayed, f_overdue=f_overdue,
-            total_count=len(tasks))
+            total_count=len(tasks),
+            page=page, per_page=per_page, total_pages=total_pages,
+            total_filtered=total_filtered, page_url=page_url)
 
     @app.route("/logout")
     def logout():
