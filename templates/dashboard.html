@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}{{ t('dashboard') }} — {{ t('app_title') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ t('dashboard') }}</h1>
+  <div class="head-actions">
+    <form method="post" action="{{ url_for('admin_report') }}" id="report-form" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+      <input type="hidden" name="fmt" value="both">
+      <button class="btn btn-ai" type="submit" id="report-btn" title="{{ t('ai_report_hint') }}" data-working="{{ t('ai_report_working') }}" data-done="{{ t('report_downloaded') }}" data-error="{{ t('report_failed_short') }}">
+        🤖 {{ t('ai_report') }}
+      </button>
+    </form>
+    <a class="btn btn-primary" href="{{ url_for('admin_task_new') }}">＋ {{ t('new_task') }}</a>
+  </div>
+</div>
+
+<div class="tiles">
+  <a class="tile tile-link" href="{{ url_for('admin_tasks') }}" title="{{ t('view_all_tasks') }}"><div class="tile-num">{{ t_num(total) }}</div><div class="tile-label">{{ t('total') }}</div></a>
+  <a class="tile tile-link" href="{{ url_for('admin_tasks', status='in_progress') }}" title="{{ t('view_all_tasks') }}"><div class="tile-num">{{ t_num(in_progress) }}</div><div class="tile-label">{{ t('in_progress') }}</div></a>
+  <a class="tile tile-link" href="{{ url_for('admin_tasks', status='done') }}" title="{{ t('view_all_tasks') }}"><div class="tile-num">{{ t_num(done) }}</div><div class="tile-label">{{ t('done') }}</div></a>
+  <a class="tile tile-link" href="{{ url_for('admin_tasks', overdue='1') }}" title="{{ t('overdue_only') }}"><div class="tile-num">{{ t_num(overdue) }}</div><div class="tile-label">{{ t('overdue') }}</div></a>
+  <a class="tile tile-link" href="{{ url_for('admin_tasks', delayed='1') }}" title="{{ t('delayed_only') }}"><div class="tile-num">{{ t_num(delayed) }}</div><div class="tile-label">{{ t('tile_delayed') }}</div></a>
+</div>
+<p class="tiles-hint muted">💡 {{ t('tip_click_tiles') }}</p>
+
+<div class="dash-cols">
+<div class="dash-main">
+<div class="charts-stack" id="admin-charts"
+     data-endpoint="{{ url_for('admin_charts_data') }}"
+     data-total-label="{{ t('total') }}"
+     data-loading="{{ t('chart_loading') }}"
+     data-empty="{{ t('chart_no_data') }}">
+
+  <div class="card chart-filter-bar">
+    <div class="cf-group">
+      <label class="field-label" for="cf-person">{{ t('filter_member') }}</label>
+      <select class="input input-sm" id="cf-person">
+        <option value="">{{ t('all') }}</option>
+        <option value="none">{{ t('unassigned') }}</option>
+        {% for m in members if m.role == 'member' %}
+        <option value="{{ m.id }}">{{ m.display_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="cf-group">
+      <label class="field-label" for="cf-status">{{ t('filter_status') }}</label>
+      <select class="input input-sm" id="cf-status">
+        <option value="">{{ t('all') }}</option>
+        {% for s in statuses %}<option value="{{ s }}">{{ t(s) }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="cf-group">
+      <span class="field-label">{{ t('chart_range_label') }}</span>
+      <div class="range-pills" role="group" aria-label="{{ t('chart_range_label') }}">
+        <button type="button" class="pill" data-range="1d">{{ t('chart_range_1d') }}</button>
+        <button type="button" class="pill active" data-range="7d">{{ t('chart_range_7d') }}</button>
+        <button type="button" class="pill" data-range="1m">{{ t('chart_range_1m') }}</button>
+        <button type="button" class="pill" data-range="1y">{{ t('chart_range_1y') }}</button>
+        <button type="button" class="pill" data-range="all">{{ t('chart_range_all') }}</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card chart-row-card chart-wide">
+    <h2>📈 {{ t('chart_series_title') }}</h2>
+    <div id="chart-series" class="chart-loading">{{ t('chart_loading') }}</div>
+  </div>
+  <div class="charts-half">
+    <div class="card chart-row-card">
+      <h2>👥 {{ t('chart_members') }}</h2>
+      <div id="chart-members" class="chart-loading">{{ t('chart_loading') }}</div>
+    </div>
+    <div class="card chart-row-card">
+      <h2>🍩 {{ t('chart_status') }}</h2>
+      <div id="chart-status" class="chart-loading">{{ t('chart_loading') }}</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<aside class="dash-side">
+  <div class="card side-tasks-card">
+    <h2>📌 {{ t('tasks_by_due') }} <a class="see-all" href="{{ url_for('admin_tasks') }}">{{ t('view_all_tasks') }} →</a></h2>
+    {% if due_sorted %}
+    <ul class="side-task-list">
+      {% for task in due_sorted %}
+      <li>
+        <a class="side-task {{ 'side-overdue' if task.is_overdue }}" href="{{ url_for('admin_task_detail', task_id=task.id) }}" dir="auto" title="{{ task.title }}">
+          <span class="side-task-dot" style="background:{{ '#6366f1' if task.status=='todo' else ('#f59e0b' if task.status=='in_progress' else '#10b981') }}"></span>
+          <span class="side-task-title">{{ task.title }}</span>
+          {% if task.is_overdue %}<span class="badge badge-overdue">{{ t('days_overdue', n=t_num(task.due_n)) }}</span>
+          {% elif task.due_indicator == 'due_today' %}<span class="badge badge-warn">{{ t('due_today') }}</span>
+          {% elif task.due_jalali %}<span class="side-task-due muted">📅 {{ task.due_jalali }}</span>{% endif %}
+          {% if task.is_delayed and task.status != 'done' %}<span class="badge badge-delayed" title="{{ t('delayed') }}">⏳</span>{% endif %}
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted" style="text-align:center;padding:1rem 0">{{ t('no_tasks') }}</p>
+    {% endif %}
+  </div>
+</aside>
+</div>
+
+{% if tasks %}
+<div class="card table-wrap dash-table">
+<table class="table">
+  <thead><tr>
+    <th>{{ t('title') }}</th><th>{{ t('assign_to') }}</th><th>{{ t('priority') }}</th>
+    <th>{{ t('status') }}</th><th>{{ t('due_date') }}</th><th>{{ t('quick_assign') }}</th><th></th>
+  </tr></thead>
+  <tbody>
+  {% for task in tasks %}
+  <tr class="{{ 'row-overdue' if task.is_overdue }}{{ ' row-delayed' if task.is_delayed and task.status != 'done' }}">
+    <td dir="auto"><a class="task-link" href="{{ url_for('admin_task_detail', task_id=task.id) }}">{{ task.title }}</a></td>
+    <td dir="auto">{{ task.assignee.display_name if task.assignee else '—' }}</td>
+    <td><span class="badge badge-prio-{{ task.priority }}">{{ t(task.priority) }}</span></td>
+    <td><span class="badge badge-status-{{ task.status }}">{{ t(task.status) }}</span>
+      {% if task.delayed and task.status != 'done' %}<span class="badge badge-delayed" title="{{ t('delayed') }}">⏳</span>{% endif %}</td>
+    <td dir="auto">
+      {% if task.due_jalali %}{{ task.due_jalali }}{% else %}<span class="muted">{{ t('no_due_date') }}</span>{% endif %}
+      {% if task.due_indicator == 'overdue' %}<span class="badge badge-overdue">{{ t('days_overdue', n=t_num(task.due_n)) }}</span>
+      {% elif task.due_indicator == 'due_today' %}<span class="badge badge-warn">{{ t('due_today') }}</span>
+      {% elif task.due_indicator == 'days_left' %}<span class="badge badge-soon">{{ t('days_left', n=t_num(task.due_n)) }}</span>{% endif %}
+    </td>
+    <td>
+      <form method="post" action="{{ url_for('admin_task_assign', task_id=task.id) }}" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+        <select class="input input-sm" name="assigned_to" aria-label="{{ t('quick_assign') }}" onchange="this.form.submit()">
+          <option value="none" {{ 'selected' if not task.assignee }}>—</option>
+          {% for m in members if m.role == 'member' and m.is_active %}
+          <option value="{{ m.id }}" {{ 'selected' if task.assignee and task.assignee.id==m.id }}>{{ m.display_name }}</option>
+          {% endfor %}
+        </select>
+      </form>
+    </td>
+    <td class="row-actions">
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('admin_task_edit', task_id=task.id) }}" title="{{ t('edit_task') }}">✏️</a>
+      <form method="post" action="{{ url_for('admin_task_delete', task_id=task.id) }}" class="inline-form"
+            onsubmit="return confirm(this.getAttribute('data-confirm'))" data-confirm="{{ t('confirm_delete_task') }}">
+        <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+        <button class="btn btn-ghost btn-sm btn-danger" type="submit" title="{{ t('delete_task') }}">🗑</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% elif q or f_member or f_status or f_priority or f_overdue %}
+<div class="empty card">{{ t('no_tasks_filter') }}</div>
+{% else %}
+<div class="empty card">
+  <p class="empty-emoji">📭</p>
+  <p>{{ t('no_tasks') }}</p>
+  <a class="btn btn-primary" href="{{ url_for('admin_task_new') }}">＋ {{ t('new_task') }}</a>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

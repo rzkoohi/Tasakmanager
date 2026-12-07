@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} — {{ t('app_title') }}{% endblock %}
+{% block content %}
+<div class="empty card">
+  <p class="empty-emoji">🚫</p>
+  <h1>{{ code }}</h1>
+  <p dir="auto">{{ message }}</p>
+  <a class="btn btn-primary" href="{{ url_for('dashboard') }}">{{ t('dashboard') }}</a>
+</div>
+{% endblock %}

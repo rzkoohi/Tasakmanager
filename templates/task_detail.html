@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block title %}{{ task.title }} — {{ t('app_title') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 dir="auto">{{ task.title }}</h1>
+  <div class="head-actions">
+    {% if can_edit %}
+    <a class="btn btn-outline btn-sm" href="{{ url_for('admin_task_edit', task_id=task.id) }}">✏️ {{ t('edit_task') }}</a>
+    <form method="post" action="{{ url_for('admin_task_delete', task_id=task.id) }}" class="inline-form"
+          data-confirm="{{ t('confirm_delete_task') }}">
+      <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+      <button class="btn btn-outline btn-sm btn-danger" type="submit">🗑 {{ t('delete_task') }}</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="detail-grid">
+  <div class="card">
+    <p class="desc" dir="auto">{{ task.description or '—' }}</p>
+    <dl class="meta">
+      <div><dt>{{ t('status') }}</dt><dd><span class="badge badge-status-{{ task.status }}">{{ t(task.status) }}</span></dd></div>
+      <div><dt>{{ t('priority') }}</dt><dd><span class="badge badge-prio-{{ task.priority }}">{{ t(task.priority) }}</span></dd></div>
+      <div><dt>{{ t('assign_to') }}</dt><dd dir="auto">{{ task.assignee.display_name if task.assignee else t('unassigned') }}</dd></div>
+      <div><dt>{{ t('due_date') }}</dt><dd dir="auto">
+        {{ task.due_jalali or t('no_due_date') }}
+        {% if task.due_indicator == 'overdue' %}<span class="badge badge-overdue">{{ t('days_overdue', n=t_num(task.due_n)) }}</span>
+        {% elif task.due_indicator == 'due_today' %}<span class="badge badge-warn">{{ t('due_today') }}</span>
+        {% elif task.due_indicator == 'days_left' %}<span class="badge badge-soon">{{ t('days_left', n=t_num(task.due_n)) }}</span>{% endif %}
+      </dd></div>
+      {% if task.is_delayed %}
+      <div><dt>{{ t('delayed') }}</dt><dd><span class="badge badge-delayed">⏳ {{ t('delayed') }}</span></dd></div>
+      {% endif %}
+      <div><dt>{{ t('created_by') }}</dt><dd dir="auto">{{ task.creator.display_name }}</dd></div>
+      <div><dt>{{ t('created_at') }}</dt><dd dir="auto">{{ task.created_at_fmt }}</dd></div>
+      <div><dt>{{ t('updated_at') }}</dt><dd dir="auto">{{ task.updated_at_fmt }}</dd></div>
+    </dl>
+
+    {% if can_edit %}
+    <form method="post" action="{{ url_for('admin_task_assign', task_id=task.id) }}" class="assign-form">
+      <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+      <label class="field-label" for="reassign">{{ t('reassign') }}</label>
+      <div class="assign-row">
+        <select class="input" id="reassign" name="assigned_to">
+          <option value="none">— {{ t('unassigned') }} —</option>
+          {% for m in members_all if m.role == 'member' and m.is_active %}
+          <option value="{{ m.id }}" {{ 'selected' if task.assignee and task.assignee.id==m.id }}>{{ m.display_name }}</option>
+          {% endfor %}
+        </select>
+        <button class="btn btn-primary btn-sm" type="submit">{{ t('assign') }}</button>
+      </div>
+    </form>
+
+    <div class="assign-form">
+      <span class="field-label">{{ t('change_status') }}</span>
+      <div class="status-buttons">
+        {% if task.status != 'in_progress' %}
+        <form method="post" action="{{ url_for('admin_task_status', task_id=task.id) }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+          <input type="hidden" name="status" value="in_progress">
+          <button class="btn btn-primary btn-sm" type="submit">▶ {{ t('in_progress') }}</button>
+        </form>
+        {% endif %}
+        {% if task.status != 'done' %}
+        <form method="post" action="{{ url_for('admin_task_status', task_id=task.id) }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+          <input type="hidden" name="status" value="done">
+          <button class="btn btn-success btn-sm" type="submit">✔ {{ t('done') }}</button>
+        </form>
+        {% endif %}
+        {% if task.status != 'todo' %}
+        <form method="post" action="{{ url_for('admin_task_status', task_id=task.id) }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+          <input type="hidden" name="status" value="todo">
+          <button class="btn btn-outline btn-sm" type="submit">↩ {{ t('todo') }}</button>
+        </form>
+        {% endif %}
+      </div>
+      {% if task.is_delayed %}
+      <form method="post" action="{{ url_for('admin_task_clear_delay', task_id=task.id) }}" class="inline-form" style="margin-top:.6rem">
+        <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+        <button class="btn btn-outline btn-sm" type="submit">✓ {{ t('clear_delay') }}</button>
+      </form>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2 class="card-title">{{ t('activity_log') }}</h2>
+
+    {% if can_comment %}
+    <form method="post"
+          action="{{ url_for('admin_task_comment', task_id=task.id) if is_admin else url_for('my_task_update', task_id=task.id) }}"
+          class="update-form">
+      <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+      {% if not is_admin %}<input type="hidden" name="kind" value="comment">{% endif %}
+      <label class="field-label" for="upd-body">{{ t('add_comment') }}</label>
+      <textarea class="input" id="upd-body" name="body" dir="auto" rows="3" placeholder="{{ t('body_placeholder') }}" required></textarea>
+      <button class="btn btn-primary btn-sm" type="submit">{{ t('submit') }}</button>
+    </form>
+    {% endif %}
+
+    {% if updates %}
+    <ol class="timeline">
+      {% for upd in updates %}
+      <li class="timeline-item kind-{{ upd.kind }}">
+        <div class="timeline-head">
+          <span class="badge badge-kind-{{ upd.kind }}">{{ t('kind_' ~ upd.kind) }}</span>
+          <span class="timeline-who" dir="auto">{{ upd.author_name }}</span>
+          <time class="timeline-time" dir="auto">{{ upd.created_at_fmt }}</time>
+        </div>
+        {% if upd.body %}<div class="timeline-body" dir="auto">{{ upd.body }}</div>{% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <p class="muted">{{ t('no_tasks') }}</p>
+    {% endif %}
+  </div>
+</div>
+
+{% if not is_admin and task.can_manage_status %}
+<div class="card status-card">
+  <h2 class="card-title">{{ t('change_status') }}</h2>
+  <div class="status-buttons">
+    {% if task.status != 'in_progress' %}
+    <form method="post" action="{{ url_for('my_task_status', task_id=task.id) }}" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+      <input type="hidden" name="status" value="in_progress">
+      <button class="btn btn-primary" type="submit" {{ 'disabled' if task.status=='done' }}>▶ {{ t('mark_in_progress') }}</button>
+    </form>
+    {% endif %}
+    {% if task.status != 'done' %}
+    <form method="post" action="{{ url_for('my_task_status', task_id=task.id) }}" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+      <input type="hidden" name="status" value="done">
+      <button class="btn btn-success" type="submit">✔ {{ t('mark_done') }}</button>
+    </form>
+    {% endif %}
+    {% if task.status != 'todo' %}
+    <form method="post" action="{{ url_for('my_task_status', task_id=task.id) }}" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+      <input type="hidden" name="status" value="todo">
+      <button class="btn btn-outline" type="submit">↩ {{ t('mark_todo') }}</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+{% if not is_admin and task.can_delay %}
+<div class="card status-card">
+  <h2 class="card-title">⏳ {{ t('delay') }}</h2>
+  <p class="muted" dir="auto" style="margin-top:0">{{ t('admin_task_notice') }}</p>
+  <form method="post" action="{{ url_for('my_task_delay', task_id=task.id) }}" class="update-form">
+    <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+    <label class="field-label" for="delay-body">{{ t('delay_reason') }}</label>
+    <textarea class="input" id="delay-body" name="body" dir="auto" rows="2"></textarea>
+    <button class="btn btn-warn" type="submit">⏳ {{ t('delay') }}</button>
+  </form>
+</div>
+{% endif %}
+
+{% if not is_admin %}
+<div class="card">
+  <h2 class="card-title">{{ t('add_progress') }}</h2>
+  <form method="post" action="{{ url_for('my_task_update', task_id=task.id) }}" class="update-form">
+    <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+    <input type="hidden" name="kind" value="progress">
+    <label class="field-label" for="prog-body">{{ t('body_placeholder') }}</label>
+    <textarea class="input" id="prog-body" name="body" dir="auto" rows="3" required></textarea>
+    <button class="btn btn-primary btn-sm" type="submit">{{ t('submit') }}</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

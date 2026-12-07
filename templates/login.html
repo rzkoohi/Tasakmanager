@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="{{ L }}" dir="{{ 'rtl' if is_rtl else 'ltr' }}" data-theme="{{ theme }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t('login') }} — {{ t('app_title') }}</title>
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logo.svg') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-body">
+<main class="login-wrap">
+  <div class="card login-card">
+    <img class="login-logo" src="{{ url_for('static', filename='logo.svg') }}" alt="{{ t('app_title') }}">
+    <h1 class="login-title">{{ t('app_title') }}</h1>
+    <p class="muted" dir="auto">{{ t('login_title') }}</p>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}" dir="auto">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% if error %}<div class="flash flash-error" dir="auto" role="alert">{{ error }}</div>{% endif %}
+    <form method="post" action="{{ url_for('login', next=request.args.get('next') or '') }}">
+      <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] if session.get('csrf_token') else '' }}">
+      <label class="field-label" for="username">{{ t('username') }}</label>
+      <input class="input" id="username" name="username" dir="auto" autocomplete="username" required autofocus>
+      <label class="field-label" for="password">{{ t('password') }}</label>
+      <input class="input" id="password" name="password" type="password" dir="ltr" autocomplete="current-password" required>
+      <button class="btn btn-primary btn-block" type="submit">{{ t('sign_in') }}</button>
+    </form>
+  </div>
+  <div class="login-actions">
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('set_language', lang='en' if is_rtl else 'fa') }}">{{ t('language') }}</a>
+    <button type="button" class="btn btn-ghost btn-sm" id="theme-toggle" title="{{ t('toggle_theme') }}">🌓</button>
+  </div>
+</main>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

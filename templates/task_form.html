@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ t('edit_task') if task else t('new_task') }} — {{ t('app_title') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ t('edit_task') if task else t('new_task') }}</h1>
+</div>
+<div class="card form-card">
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+    <div class="form-grid-2">
+      <div class="form-field form-field-wide">
+        <label class="field-label" for="f-title">{{ t('title') }} *</label>
+        <input class="input" id="f-title" name="title" dir="auto" required
+               value="{{ task.title if task else '' }}">
+      </div>
+      <div class="form-field form-field-wide">
+        <label class="field-label" for="f-desc">{{ t('description') }}</label>
+        <textarea class="input" id="f-desc" name="description" dir="auto" rows="4">{{ task.description if task else '' }}</textarea>
+      </div>
+      <div class="form-field">
+        <label class="field-label" for="f-priority">{{ t('priority') }}</label>
+        <select class="input" id="f-priority" name="priority">
+          {% for p in priorities %}
+          <option value="{{ p }}" {{ 'selected' if task and task.priority==p }}>{{ t(p) }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-field">
+        <label class="field-label" for="f-due-display">{{ t('due_date') }}</label>
+        <input type="hidden" name="due_date" id="f-due"
+               value="{{ task.due_date if task and task.due_date else '' }}">
+        <input class="input datepicker-input" id="f-due-display" readonly
+               dir="rtl" placeholder="{{ t('pick_date') }}"
+               data-jalali-picker
+               data-lang="{{ L }}"
+               data-today="{{ jalali.format_date(jalali.tehran_now().date(), L) }}">
+      </div>
+      {% if not task %}
+      <div class="form-field">
+        <label class="field-label" for="f-assign">{{ t('assign_to') }}</label>
+        <select class="input" id="f-assign" name="assigned_to">
+          <option value="">— {{ t('unassigned') }} —</option>
+          {% for m in members %}
+          <option value="{{ m.id }}">{{ m.display_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% endif %}
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">{{ t('save') }}</button>
+      <a class="btn btn-ghost" href="{{ url_for('admin_dashboard') }}">{{ t('cancel') }}</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/datepicker.js') }}"></script>
+{% endblock %}

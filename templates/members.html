@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{{ t('members') }} — {{ t('app_title') }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('members') }}</h1></div>
+
+<div class="card">
+  <h2 class="card-title">{{ t('add_member') }}</h2>
+  <form method="post" action="{{ url_for('admin_member_new') }}" class="member-form">
+    <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+    <div class="form-grid">
+      <div>
+        <label class="field-label" for="m-username">{{ t('username') }}</label>
+        <input class="input" id="m-username" name="username" dir="auto" required>
+      </div>
+      <div>
+        <label class="field-label" for="m-display">{{ t('display_name') }}</label>
+        <input class="input" id="m-display" name="display_name" dir="auto" required>
+      </div>
+      <div>
+        <label class="field-label" for="m-password">{{ t('password') }}</label>
+        <input class="input" id="m-password" name="password" type="password" dir="ltr" minlength="4" required>
+      </div>
+      <div class="form-submit">
+        <button class="btn btn-primary" type="submit">{{ t('add_member') }}</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+{% if members %}
+<div class="card table-wrap">
+<table class="table">
+  <thead><tr>
+    <th>{{ t('username') }}</th><th>{{ t('display_name') }}</th><th>{{ t('role') }}</th>
+    <th>{{ t('status') }}</th><th>{{ t('assigned_tasks') }}</th><th>{{ t('member_since') }}</th>
+    <th>{{ t('reset_password') }}</th><th></th>
+  </tr></thead>
+  <tbody>
+  {% for m in members %}
+  <tr class="{{ 'row-inactive' if not m.is_active }}">
+    <td dir="auto">{{ m.username }}</td>
+    <td dir="auto">{{ m.display_name }}</td>
+    <td><span class="badge badge-role-{{ m.role }}">{{ t(m.role) }}</span></td>
+    <td><span class="badge {{ 'badge-status-done' if m.is_active else 'badge-overdue' }}">{{ t('active') if m.is_active else t('inactive') }}</span></td>
+    <td>{{ t_num(counts[m.id]) }}</td>
+    <td dir="auto">{{ jalali.format_date(jalali.parse_iso_dt(m.created_at).date(), L) }}</td>
+    <td>
+      <form method="post" action="{{ url_for('admin_member_reset', user_id=m.id) }}" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+        <input class="input input-sm" type="password" name="password" minlength="4" placeholder="{{ t('new_password_optional') }}" dir="ltr" required>
+        <button class="btn btn-outline btn-sm" type="submit" title="{{ t('reset_password') }}">💾</button>
+      </form>
+    </td>
+    <td>
+      {% if m.role != 'admin' %}
+      <form method="post" action="{{ url_for('admin_member_toggle', user_id=m.id) }}" class="inline-form"
+            data-confirm="{{ t('confirm_deactivate') if m.is_active else '' }}">
+        <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+        {% if m.is_active %}
+        <button class="btn btn-ghost btn-sm btn-danger" type="submit">{{ t('deactivate') }}</button>
+        {% else %}
+        <button class="btn btn-outline btn-sm" type="submit">{{ t('reactivate') }}</button>
+        {% endif %}
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="empty card">{{ t('no_members') }}</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}{{ t('all_tasks') }} — {{ t('app_title') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>📋 {{ t('all_tasks') }}</h1>
+    <p class="muted" style="margin:.2rem 0 0">{{ t('all_tasks_hint') }} — {{ t('results_for', n=t_num(tasks|length)) }}</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('admin_task_new') }}">＋ {{ t('new_task') }}</a>
+</div>
+
+<form class="filters card" method="get" action="{{ url_for('admin_tasks') }}">
+  <div class="filter-row">
+    <input class="input" type="search" name="q" value="{{ q }}" placeholder="{{ t('search') }}…" dir="auto">
+    <select class="input" name="member" aria-label="{{ t('filter_member') }}">
+      <option value="">{{ t('filter_member') }}: {{ t('all') }}</option>
+      <option value="none" {{ 'selected' if f_member=='none' }}>{{ t('unassigned') }}</option>
+      {% for m in members %}
+      <option value="{{ m.id }}" {{ 'selected' if f_member==m.id|string }}>{{ m.display_name }}</option>
+      {% endfor %}
+    </select>
+    <select class="input" name="status" aria-label="{{ t('filter_status') }}">
+      <option value="">{{ t('filter_status') }}: {{ t('all') }}</option>
+      {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if f_status==s }}>{{ t(s) }}</option>{% endfor %}
+    </select>
+    <select class="input" name="priority" aria-label="{{ t('filter_priority') }}">
+      <option value="">{{ t('filter_priority') }}: {{ t('all') }}</option>
+      {% for p in priorities %}<option value="{{ p }}" {{ 'selected' if f_priority==p }}>{{ t(p) }}</option>{% endfor %}
+    </select>
+    <label class="checkbox"><input type="checkbox" name="overdue" value="1" {{ 'checked' if f_overdue }}> {{ t('overdue_only') }}</label>
+    <label class="checkbox"><input type="checkbox" name="delayed" value="1" {{ 'checked' if f_delayed }}> ⏳ {{ t('delayed_only') }}</label>
+    <button class="btn btn-primary" type="submit">{{ t('search') }}</button>
+    {% if q or f_member or f_status or f_priority or f_overdue or f_delayed %}
+    <a class="btn btn-ghost" href="{{ url_for('admin_tasks') }}" title="{{ t('filter_clear') }}">✕ {{ t('filter_clear') }}</a>
+    {% endif %}
+  </div>
+</form>
+
+{% if tasks %}
+<div class="card table-wrap">
+<table class="table">
+  <thead><tr>
+    <th>{{ t('title') }}</th><th>{{ t('assign_to') }}</th><th>{{ t('priority') }}</th>
+    <th>{{ t('status') }}</th><th>{{ t('due_date') }}</th><th></th>
+  </tr></thead>
+  <tbody>
+  {% for task in tasks %}
+  <tr class="{{ 'row-overdue' if task.is_overdue }}{{ ' row-delayed' if task.is_delayed and task.status != 'done' }}">
+    <td dir="auto">
+      <a class="task-link" href="{{ url_for('admin_task_detail', task_id=task.id) }}">{{ task.title }}</a>
+      {% if task.description %}<div class="cell-sub" dir="auto">{{ task.description[:80] }}{{ '…' if task.description|length > 80 }}</div>{% endif %}
+    </td>
+    <td dir="auto">{{ task.assignee.display_name if task.assignee else '—' }}</td>
+    <td><span class="badge badge-prio-{{ task.priority }}" title="{{ t('priority') }}">{{ t(task.priority) }}</span></td>
+    <td>
+      <span class="badge badge-status-{{ task.status }}">{{ t(task.status) }}</span>
+      {% if task.is_delayed and task.status != 'done' %}<span class="badge badge-delayed" title="{{ t('delayed') }}">⏳</span>{% endif %}
+    </td>
+    <td dir="auto">
+      {% if task.due_jalali %}{{ task.due_jalali }}{% else %}<span class="muted">{{ t('no_due_date') }}</span>{% endif %}
+      {% if task.due_indicator == 'overdue' %}<span class="badge badge-overdue">{{ t('days_overdue', n=t_num(task.due_n)) }}</span>
+      {% elif task.due_indicator == 'due_today' %}<span class="badge badge-warn">{{ t('due_today') }}</span>
+      {% elif task.due_indicator == 'days_left' %}<span class="badge badge-soon">{{ t('days_left', n=t_num(task.due_n)) }}</span>{% endif %}
+    </td>
+    <td class="row-actions">
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('admin_task_detail', task_id=task.id) }}" title="{{ t('task') }}">↗</a>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="empty card">
+  <p class="empty-emoji">{% if q or f_member or f_status or f_priority or f_overdue or f_delayed %}🔍{% else %}📭{% endif %}</p>
+  <p>{{ t('no_tasks_filter') if (q or f_member or f_status or f_priority or f_overdue or f_delayed) else t('no_tasks') }}</p>
+  {% if q or f_member or f_status or f_priority or f_overdue or f_delayed %}
+  <a class="btn btn-ghost" href="{{ url_for('admin_tasks') }}">✕ {{ t('filter_clear') }}</a>
+  {% else %}
+  <a class="btn btn-primary" href="{{ url_for('admin_task_new') }}">＋ {{ t('new_task') }}</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

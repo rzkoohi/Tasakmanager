@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}{{ t('my_tasks') }} — {{ t('app_title') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ t('my_tasks') }}</h1>
+  <div class="head-actions">
+    <form method="get" class="search-form">
+      <input class="input" type="search" name="q" value="{{ q }}" placeholder="{{ t('search') }}…" dir="auto">
+    </form>
+    <a class="btn btn-primary" href="{{ url_for('my_task_new') }}">＋ {{ t('new_own_task') }}</a>
+  </div>
+</div>
+
+{% set has_any = grouped.todo or grouped.in_progress or grouped.done %}
+{% set empty_keys = {'todo': 'empty_todo', 'in_progress': 'empty_in_progress', 'done': 'empty_done'} %}
+{% if has_any %}
+<div class="board">
+  {% for s in statuses %}
+  <section class="board-col board-col-{{ s }}">
+    <h2 class="board-title">
+      <span class="badge badge-status-{{ s }}">{{ t(s) }}</span>
+      <span class="muted">{{ t_num(grouped[s]|length) }}</span>
+    </h2>
+    {% for task in grouped[s] %}
+    {% set others = statuses | reject("equalto", task.status) | list %}
+    <div class="task-card prio-{{ task.priority }} {{ 'card-done' if task.status == 'done' }}">
+      <a class="task-card-link" href="{{ url_for('my_task_detail', task_id=task.id) }}">
+        <div class="task-card-title" dir="auto">{{ task.title }}</div>
+        {% if task.description %}
+        <div class="task-card-desc" dir="auto">{{ task.description[:90] }}{{ '…' if task.description|length > 90 }}</div>
+        {% else %}
+        <div class="task-card-desc muted"><i>{{ t('no_desc') }}</i></div>
+        {% endif %}
+        <div class="task-card-meta">
+          <span class="badge badge-prio-{{ task.priority }}">{{ t(task.priority) }}</span>
+          {% if task.is_delayed and task.status != 'done' %}<span class="badge badge-delayed" title="{{ t('delayed') }}">⏳ {{ t('delayed') }}</span>{% endif %}
+          {% if task.due_jalali %}<span class="due {{ 'overdue' if task.is_overdue }}" dir="auto">📅 {{ task.due_jalali }}</span>{% endif %}
+          {% if task.due_indicator == 'overdue' %}<span class="badge badge-overdue">{{ t('days_overdue', n=t_num(task.due_n)) }}</span>
+          {% elif task.due_indicator == 'due_today' %}<span class="badge badge-warn">{{ t('due_today') }}</span>
+          {% elif task.due_indicator == 'days_left' %}<span class="badge badge-soon">{{ t('days_left', n=t_num(task.due_n)) }}</span>{% endif %}
+        </div>
+        {% if task.is_self_task %}
+        <div class="task-card-owner">👤 {{ t('own_task') }}</div>
+        {% endif %}
+      </a>
+      {% if task.can_manage_status %}
+      <div class="task-card-actions">
+        {% for o in others %}
+        <form method="post" action="{{ url_for('my_task_status', task_id=task.id) }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+          <input type="hidden" name="status" value="{{ o }}">
+          <input type="hidden" name="next" value="/my">
+          <button class="btn btn-sm btn-ghost move-btn" type="submit"
+                  title="{{ t('move_to', s=t(o)) }}" aria-label="{{ t('move_to', s=t(o)) }}">← {{ t(o) }}</button>
+        </form>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+    {% if not grouped[s] %}
+    <div class="board-empty muted">{{ t(empty_keys[s]) }}</div>
+    {% endif %}
+  </section>
+  {% endfor %}
+</div>
+{% elif q %}
+<div class="empty card">
+  <p class="empty-emoji">🔍</p>
+  <p>{{ t('no_tasks_filter') }}</p>
+  <a class="btn btn-ghost" href="{{ url_for('my_tasks') }}">✕ {{ t('filter_clear') }}</a>
+</div>
+{% else %}
+<div class="empty card">
+  <p class="empty-emoji">🌤</p>
+  <p>{{ t('empty_my') }}</p>
+  <a class="btn btn-primary" href="{{ url_for('my_task_new') }}">＋ {{ t('new_own_task') }}</a>
+</div>
+{% endif %}
+{% endblock %}

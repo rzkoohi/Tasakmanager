@@ -1,0 +1,28 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# --- App data (contains user/password hashes) ---
+data/
+instance/
+
+# --- Local secrets (LLM keys etc.) ---
+llm_config.py
+
+# --- Generated reports ---
+report.html
+report.txt
+report_*.html
+report_*.docx
+report_*.zip
+*.zip
+
+# --- OS / editor ---
+Thumbs.db
+Desktop.ini
+.DS_Store
+.idea/
+.vscode/
