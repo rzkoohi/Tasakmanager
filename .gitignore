@@ -20,6 +20,9 @@ report_*.docx
 report_*.zip
 *.zip
 
+# --- Brand logo (each installer provides their own; see README) ---
+static/logo.svg
+
 # --- OS / editor ---
 Thumbs.db
 Desktop.ini

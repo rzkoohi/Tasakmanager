@@ -36,6 +36,23 @@ chmod +x run.sh && ./run.sh      # پورت پیش‌فرض 5040
 
 ⚠️ **بعد از اولین ورود، حتماً رمز مدیر را عوض کنید** (آیکون 🔑 یا صفحه «تغییر رمز عبور»).
 
+### 🎨 لوگو | Logo (الزامی برای نصب جدید)
+
+این مخزن عمداً **بدون لوگو** منتشر می‌شود (لوگوی برند شما نیست). قبل از اولین اجرا،
+لوگوی سازمان خود را به‌صورت یک فایل SVG در مسیر زیر بگذارید:
+
+```
+static/logo.svg
+```
+
+- فرمت: **SVG** (ترجیحاً با `fill="currentColor"` تا در حالت تاریک خودکار رنگ پس‌زمینه را بگیرد)
+- ابعاد پیشنهادی: نسبت عریض (مثل ۶۵۰×۲۷۰)؛ ارتفاع در نوار بالا ۳۴px و در صفحه ورود ۲۲۰px رندر می‌شود
+- اگر فایل وجود نداشته باشد، صفحه ورود و نوار بالا بدون لوگو نمایش داده می‌شوند (بدون خطا)
+
+The repository is intentionally shipped **without a logo** (it belongs to your
+organization). Before first run, place your own SVG at `static/logo.svg`.
+Use `fill="currentColor"` so it adapts to dark mode automatically.
+
 ---
 
 ## 🔀 قوانین وضعیت کارها | Task status rules
@@ -142,7 +159,8 @@ reset_password.py بازنشانی رمز از CLI
 run.bat           اجرای یک‌دستوری ویندوز (پورت 5040)
 run.sh            اجرای یک‌دستوری لینوکس/مک
 templates/        قالب‌های Jinja2 (RTL)
-static/           استایل، JS دست‌نویس، لوگو (datepicker.js = انتخابگر تاریخ جلالی)
+static/           استایل و JS دست‌نویس (datepicker.js = انتخابگر تاریخ جلالی)
+                  static/logo.svg = لوگوی شما (خودتان بگذارید؛ در گیت نیست)
 tests/            تست‌های pytest + تست E2E روی سرور واقعی
 data/tasks.db     دیتابیس SQLite (خودکار ساخته می‌شود)
 instance/         کلید/session (خودکار)
