@@ -92,11 +92,20 @@
     {% if can_comment %}
     <form method="post"
           action="{{ url_for('admin_task_comment', task_id=task.id) if is_admin else url_for('my_task_update', task_id=task.id) }}"
-          class="update-form">
+          class="update-form upd-merged">
       <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
-      {% if not is_admin %}<input type="hidden" name="kind" value="comment">{% endif %}
-      <label class="field-label" for="upd-body">{{ t('add_comment') }}</label>
-      <textarea class="input" id="upd-body" name="body" dir="auto" rows="3" placeholder="{{ t('body_placeholder') }}" required></textarea>
+      {% if not is_admin %}
+      <input type="hidden" name="kind" id="upd-kind" value="progress">
+      <div class="upd-tabs" role="tablist" aria-label="{{ t('upd_tabs_label') }}">
+        <button type="button" class="upd-tab active" data-kind="progress" role="tab" aria-selected="true">
+          📈 {{ t('add_progress') }}</button>
+        <button type="button" class="upd-tab" data-kind="comment" role="tab" aria-selected="false">
+          💬 {{ t('add_comment') }}</button>
+      </div>
+      {% endif %}
+      <label class="field-label" for="upd-body" id="upd-label">{{ t('add_progress') }}</label>
+      <textarea class="input" id="upd-body" name="body" dir="auto" rows="3"
+                placeholder="{{ t('prog_placeholder') if not is_admin else t('body_placeholder') }}" required></textarea>
       <button class="btn btn-primary btn-sm" type="submit">{{ t('submit') }}</button>
     </form>
     {% endif %}
@@ -162,16 +171,37 @@
 </div>
 {% endif %}
 
+{% endblock %}
+{% block scripts %}
 {% if not is_admin %}
-<div class="card">
-  <h2 class="card-title">{{ t('add_progress') }}</h2>
-  <form method="post" action="{{ url_for('my_task_update', task_id=task.id) }}" class="update-form">
-    <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
-    <input type="hidden" name="kind" value="progress">
-    <label class="field-label" for="prog-body">{{ t('body_placeholder') }}</label>
-    <textarea class="input" id="prog-body" name="body" dir="auto" rows="3" required></textarea>
-    <button class="btn btn-primary btn-sm" type="submit">{{ t('submit') }}</button>
-  </form>
-</div>
+<script>
+(function () {
+  var tabs = document.querySelectorAll(".upd-tab");
+  if (!tabs.length) return;
+  var kindInput = document.getElementById("upd-kind");
+  var label = document.getElementById("upd-label");
+  var body = document.getElementById("upd-body");
+  var phProgress = {{ t('prog_placeholder') | tojson }};
+  var phComment = {{ t('comment_placeholder') | tojson }};
+  var lbProgress = {{ t('add_progress') | tojson }};
+  var lbComment = {{ t('add_comment') | tojson }};
+  tabs.forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      tabs.forEach(function (x) {
+        x.classList.remove("active");
+        x.setAttribute("aria-selected", "false");
+      });
+      tab.classList.add("active");
+      tab.setAttribute("aria-selected", "true");
+      var kind = tab.getAttribute("data-kind");
+      kindInput.value = kind;
+      var isProg = kind === "progress";
+      label.textContent = isProg ? lbProgress : lbComment;
+      body.placeholder = isProg ? phProgress : phComment;
+      body.focus();
+    });
+  });
+})();
+</script>
 {% endif %}
 {% endblock %}

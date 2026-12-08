@@ -378,6 +378,15 @@ a.tile-link:hover{transform:translateY(-3px); box-shadow:var(--shadow-lg); text-
 .task-card-actions .inline-form{margin:0}
 .move-btn{font-size:.72rem; padding:.22rem .6rem; border:1px solid var(--glass-border); border-radius:999px; color:var(--muted); background:transparent; cursor:pointer; font-family:inherit; transition:all .15s ease}
 .move-btn:hover{color:var(--primary); border-color:var(--primary); background:var(--blue-bg)}
+
+/* Merged update form: progress/comment tabs */
+.upd-tabs{display:flex; gap:.35rem; margin-bottom:.6rem}
+.upd-tab{border:1px solid var(--line); background:var(--surface-2); color:var(--muted);
+  border-radius:999px; padding:.3rem .9rem; font:inherit; font-size:.8rem; font-weight:700;
+  cursor:pointer; transition:all .15s ease}
+.upd-tab:hover{border-color:var(--primary); color:var(--primary)}
+.upd-tab.active{background:var(--primary); color:#fff; border-color:transparent}
+.upd-tab:focus-visible{outline:2px solid var(--primary); outline-offset:2px}
 .card-done .task-card-title{text-decoration:line-through; opacity:.65}
 .board-col-todo{border-top:3px solid #94a3b8}
 .board-col-in_progress{border-top:3px solid #f59e0b}
