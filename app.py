@@ -322,8 +322,8 @@ def due_info(task, lang="fa"):
     return date_str, None, None
 
 
-CHART_COLORS = ["#6366f1", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6",
-                "#06b6d4", "#ec4899", "#84cc16", "#f97316", "#64748b"]
+CHART_COLORS = ["#4f46e5", "#06b6d4", "#10b981", "#f59e0b", "#ef4444",
+                "#8b5cf6", "#ec4899", "#84cc16", "#f97316", "#64748b"]
 CHART_RANGES = ("1d", "7d", "1m", "1y", "all")
 
 
@@ -917,7 +917,7 @@ def create_app(test_config=None):
 
         # --- row 3: status distribution ---
         status_rows = []
-        for s_key, s_color in zip(STATUSES, ("#6366f1", "#f59e0b", "#10b981")):
+        for s_key, s_color in zip(STATUSES, ("#4f46e5", "#f59e0b", "#10b981")):
             c = sum(1 for t in tasks
                     if t["status"] == s_key and match(t) and in_range(t))
             status_rows.append({"label": translate(s_key), "value": c,
