@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ t('help') }} — {{ t('app_title') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ t('help') }}</h1>
+</div>
+
+<div class="help-grid">
+
+  <section class="card help-card">
+    <h2 class="card-title">{{ t('help_overview_title') }}</h2>
+    <p>{{ t('help_overview_body') }}</p>
+  </section>
+
+  <section class="card help-card">
+    <h2 class="card-title">{{ t('help_roles_title') }}</h2>
+    <ul class="help-list">
+      <li><b>{{ t('help_role_admin') }}</b> — {{ t('help_role_admin_body') }}</li>
+      <li><b>{{ t('help_role_member') }}</b> — {{ t('help_role_member_body') }}</li>
+    </ul>
+  </section>
+
+  <section class="card help-card">
+    <h2 class="card-title">{{ t('help_status_title') }}</h2>
+    <ul class="help-list">
+      <li><span class="badge badge-status-todo">{{ t('todo') }}</span> {{ t('help_status_todo') }}</li>
+      <li><span class="badge badge-status-in_progress">{{ t('in_progress') }}</span> {{ t('help_status_in_progress') }}</li>
+      <li><span class="badge badge-status-done">{{ t('done') }}</span> {{ t('help_status_done') }}</li>
+    </ul>
+  </section>
+
+  <section class="card help-card">
+    <h2 class="card-title">{{ t('help_rules_title') }}</h2>
+    <ul class="help-list">
+      <li>{{ t('help_rule_self') }}</li>
+      <li>{{ t('help_rule_admin') }}</li>
+      <li>{{ t('help_rule_delay') }}</li>
+      <li>{{ t('help_rule_log') }}</li>
+    </ul>
+  </section>
+
+  <section class="card help-card">
+    <h2 class="card-title">{{ t('help_dashboard_title') }}</h2>
+    <ul class="help-list">
+      <li>{{ t('help_dash_tiles') }}</li>
+      <li>{{ t('help_dash_charts') }}</li>
+      <li>{{ t('help_dash_side') }}</li>
+      <li>{{ t('help_dash_table') }}</li>
+    </ul>
+  </section>
+
+  <section class="card help-card">
+    <h2 class="card-title">{{ t('help_ai_title') }}</h2>
+    <p>{{ t('help_ai_body') }}</p>
+  </section>
+
+  <section class="card help-card">
+    <h2 class="card-title">{{ t('help_tips_title') }}</h2>
+    <ul class="help-list">
+      <li>{{ t('help_tip_password') }}</li>
+      <li>{{ t('help_tip_search') }}</li>
+      <li>{{ t('help_tip_dark') }}</li>
+      <li>{{ t('help_tip_backup') }}</li>
+    </ul>
+  </section>
+
+</div>
+{% endblock %}

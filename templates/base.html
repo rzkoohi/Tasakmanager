@@ -19,6 +19,7 @@
       {% else %}
         <a href="{{ url_for('my_tasks') }}" class="{{ 'active' if active_page=='my' }}">{{ t('my_tasks') }}</a>
       {% endif %}
+      <a href="{{ url_for('help_page') }}" class="{{ 'active' if active_page=='help' }}">{{ t('help') }}</a>
     </nav>
     <div class="topbar-actions">
       <a class="btn btn-ghost btn-sm" href="{{ url_for('set_language', lang='en' if is_rtl else 'fa') }}" title="{{ t('language') }}">{{ t('language') }}</a>

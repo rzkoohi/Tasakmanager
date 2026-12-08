@@ -756,6 +756,14 @@ def create_app(test_config=None):
 
     # --------------------------------------------------------------- admin
 
+    @app.route("/help")
+    @login_required
+    def help_page():
+        """In-app help / how-it-works page (available to all users)."""
+        user = current_user()
+        return render_template("help.html", active_page="help",
+                               is_admin=(user["role"] == "admin"))
+
     @app.route("/admin")
     @admin_required
     def admin_dashboard():
