@@ -1,86 +1,101 @@
 /* ================================================================
-   Team Task Manager — "quiet operations console" design system
-   Solid surfaces, hairline borders, one accent, semantic color.
+   Team Task Manager — "operations board" design system
+   One continuous surface, hairline dividers, a single chromatic
+   accent, tabular numerals, weight-contrast typography.
    ================================================================ */
 :root{
-  --bg:#f4f5f7;
+  --bg:#eceef1;            /* the single flat canvas tone */
   --surface:#ffffff;
-  --surface-2:#fafbfc;
+  --surface-2:#f6f7f9;     /* subtle tint for insets/rows */
+  --surface-3:#eef0f3;
   --glass:var(--surface);
   --glass-strong:var(--surface);
-  --glass-border:#e4e7ec;
-  --hairline:#eef0f4;
-  --text:#1a2233; --muted:#667085;
-  --primary:#4f46e5; --primary-2:#4338ca; --primary-soft:#eef2ff;
+  --line:#dfe3e8;          /* primary hairline */
+  --line-soft:#e9ecf0;     /* fainter hairline */
+  --glass-border:var(--line);
+  --hairline:var(--line-soft);
+  --text:#161c2c; --muted:#697086;
+  --primary:#4338ca;       /* deep indigo - the only chromatic accent */
+  --primary-2:#3730a3;
+  --primary-soft:#ecebfd;
+  --primary-line:#c7c9f4;
   --accent-grad:var(--primary);
-  --green:#047857; --green-bg:#ecfdf5;
-  --red:#b91c1c; --red-bg:#fef2f2;
-  --orange:#b45309; --orange-bg:#fffbeb;
+  --green:#067647; --green-bg:#e7f6ee; --green-line:#bfe6d0;
+  --red:#b42318; --red-bg:#fdecea; --red-line:#f3c9c4;
+  --orange:#b54708; --orange-bg:#fdf3e4; --orange-line:#f0d9b5;
   --blue-bg:var(--primary-soft);
-  --violet:#6d28d9; --violet-bg:#f5f3ff;
-  --shadow:0 1px 2px rgba(16,24,40,.05);
-  --shadow-lg:0 4px 12px rgba(16,24,40,.08), 0 1px 3px rgba(16,24,40,.06);
-  --radius:12px; --radius-sm:8px;
+  --violet:#5925dc; --violet-bg:#f2eefd; --violet-line:#ddd0f7;
+  --shadow:0 1px 2px rgba(16,24,40,.04);
+  --shadow-lg:0 6px 20px rgba(16,24,40,.10);
+  --radius:10px; --radius-sm:7px;
   --blur:none;
 }
 [data-theme="dark"]{
-  --bg:#0f1218;
-  --surface:#171b23;
-  --surface-2:#1c212b;
+  --bg:#0e1117;
+  --surface:#161b24;
+  --surface-2:#1b212c;
+  --surface-3:#222937;
   --glass:var(--surface);
   --glass-strong:var(--surface);
-  --glass-border:#2a3140;
-  --hairline:#232936;
-  --text:#e6e9ef; --muted:#98a2b3;
-  --primary:#818cf8; --primary-2:#a5b4fc; --primary-soft:#1e2440;
+  --line:#2a3140; --line-soft:#222834;
+  --glass-border:var(--line);
+  --hairline:var(--line-soft);
+  --text:#e7eaf0; --muted:#98a1b3;
+  --primary:#8b93f8; --primary-2:#a5b4fc; --primary-soft:#1c2140; --primary-line:#333a63;
   --accent-grad:var(--primary);
-  --green:#34d399; --green-bg:#0c2b21;
-  --red:#f87171; --red-bg:#33171a;
-  --orange:#fbbf24; --orange-bg:#322409;
+  --green:#3fd08a; --green-bg:#0d2a1e; --green-line:#1c4a34;
+  --red:#f97066; --red-bg:#33161a; --red-line:#5a262a;
+  --orange:#f5a524; --orange-bg:#32210a; --orange-line:#5a3d12;
   --blue-bg:var(--primary-soft);
-  --violet:#a78bfa; --violet-bg:#241b3d;
+  --violet:#a48afb; --violet-bg:#231a3d; --violet-line:#3d2f63;
   --shadow:0 1px 2px rgba(0,0,0,.3);
-  --shadow-lg:0 4px 14px rgba(0,0,0,.4);
+  --shadow-lg:0 6px 20px rgba(0,0,0,.45);
 }
 *{box-sizing:border-box}
 html{font-size:16px}
 body{
   margin:0; color:var(--text);
   font-family:"Vazirmatn","Vazir","IRANSans",Tahoma,"Segoe UI",system-ui,sans-serif;
-  line-height:1.8; min-height:100vh; display:flex; flex-direction:column;
+  line-height:1.75; min-height:100vh; display:flex; flex-direction:column;
   background-color:var(--bg);
   transition:background-color .3s ease,color .3s ease;
   -webkit-font-smoothing:antialiased;
+  font-feature-settings:"ss01";
 }
 a{color:var(--primary); text-decoration:none}
 a:hover{text-decoration:underline}
-h1{font-size:1.45rem; margin:0; font-weight:800; letter-spacing:-.015em}
-h2{font-size:1.02rem}
-.container{width:100%; max-width:1150px; margin:0 auto; padding:1.5rem 1rem 3rem; flex:1}
-.muted{color:var(--muted); font-size:.88rem}
-.footer{text-align:center; color:var(--muted); font-size:.78rem; padding:1.2rem}
+h1{font-size:1.5rem; margin:0; font-weight:800; letter-spacing:-.02em; line-height:1.3}
+h2{font-size:1rem; font-weight:700; letter-spacing:-.01em}
+/* numerals always align in columns */
+.tile-num,.donut-num,.hbar-count,.page-btn,.recent-meta,.side-task-due,.timeline-time{font-variant-numeric:tabular-nums}
+.container{width:100%; max-width:1180px; margin:0 auto; padding:1.6rem 1.1rem 3rem; flex:1}
+.muted{color:var(--muted); font-size:.86rem}
+.footer{text-align:center; color:var(--muted); font-size:.76rem; padding:1.3rem; border-top:1px solid var(--line-soft)}
+/* quiet section eyebrow - used only to encode hierarchy */
+.eyebrow{display:block; font-size:.72rem; font-weight:700; color:var(--muted); letter-spacing:.02em; margin-bottom:.5rem}
 
 /* ================= Surfaces ================= */
+/* Cards are flat: border defines them, shadow only on elevated things. */
 .card,.tile,.board-col,.topbar,.dp-panel,.login-card{
   background:var(--surface);
-  border:1px solid var(--glass-border);
-  box-shadow:var(--shadow);
+  border:1px solid var(--line);
 }
-.card{border-radius:var(--radius); padding:1.2rem 1.35rem; margin-bottom:1.1rem}
-.card-title{margin:0 0 .7rem; font-size:.98rem; font-weight:800; letter-spacing:-.01em}
+.card{border-radius:var(--radius); padding:1.15rem 1.3rem; margin-bottom:1rem}
+.card-title{margin:0 0 .7rem; font-size:.95rem; font-weight:700; letter-spacing:-.01em}
 
 /* ================= Topbar ================= */
-.topbar{border-radius:0; border-top:none; border-inline:none; position:sticky; top:0; z-index:50; margin-bottom:0; border-bottom:1px solid var(--glass-border)}
-.topbar-inner{max-width:1150px; margin:0 auto; padding:.65rem 1rem; display:flex; align-items:center; gap:1rem; flex-wrap:wrap}
-.brand{display:inline-flex; align-items:center; gap:.55rem; font-weight:800; font-size:1rem; color:var(--text); white-space:nowrap}
+.topbar{border-radius:0; border-top:none; border-inline:none; position:sticky; top:0; z-index:50; margin-bottom:0;
+  border-bottom:1px solid var(--line); background:var(--surface)}
+.topbar-inner{max-width:1180px; margin:0 auto; padding:.6rem 1.1rem; display:flex; align-items:center; gap:1rem; flex-wrap:wrap}
+.brand{display:inline-flex; align-items:center; gap:.55rem; font-weight:800; font-size:.98rem; color:var(--text); white-space:nowrap; letter-spacing:-.01em}
 .brand:hover{text-decoration:none; color:var(--primary)}
-.brand-logo{height:32px; width:auto; display:block; flex:none}
-.mainnav{display:flex; gap:.25rem; flex:1}
-.mainnav a{padding:.4rem .95rem; border-radius:var(--radius-sm); color:var(--muted); font-weight:700; font-size:.92rem; transition:background .15s ease, color .15s ease}
+.brand-logo{height:30px; width:auto; display:block; flex:none}
+.mainnav{display:flex; gap:.15rem; flex:1}
+.mainnav a{padding:.4rem .9rem; border-radius:var(--radius-sm); color:var(--muted); font-weight:700; font-size:.9rem; transition:background .15s ease, color .15s ease}
 .mainnav a:hover{background:var(--surface-2); color:var(--text); text-decoration:none}
 .mainnav a.active{background:var(--primary-soft); color:var(--primary)}
-.topbar-actions{display:flex; align-items:center; gap:.4rem; flex-wrap:wrap}
-.user-chip{background:var(--surface-2); color:var(--text); border-radius:999px; padding:.2rem .85rem; font-size:.83rem; font-weight:700; border:1px solid var(--glass-border)}
+.topbar-actions{display:flex; align-items:center; gap:.35rem; flex-wrap:wrap}
+.user-chip{background:var(--surface-2); color:var(--text); border-radius:999px; padding:.2rem .8rem; font-size:.8rem; font-weight:700; border:1px solid var(--line)}
 
 /* ================= Buttons ================= */
 .btn{
@@ -91,7 +106,7 @@ h2{font-size:1.02rem}
 }
 .btn:focus-visible,.input:focus-visible{outline:3px solid var(--primary); outline-offset:2px}
 .btn-sm{padding:.3rem .8rem; font-size:.83rem}
-.btn-primary{background:var(--primary); color:#fff; box-shadow:var(--shadow)}
+.btn-primary{background:var(--primary); color:#fff}
 .btn-primary:hover{background:var(--primary-2); text-decoration:none}
 .btn-success{background:var(--green); color:#fff}
 .btn-success:hover{text-decoration:none; filter:brightness(1.08)}
@@ -106,11 +121,11 @@ h2{font-size:1.02rem}
 
 /* ================= Inputs ================= */
 .input{
-  width:100%; padding:.55rem .9rem; border:1px solid var(--glass-border);
+  width:100%; padding:.55rem .9rem; border:1px solid var(--line);
   border-radius:var(--radius-sm); background:var(--surface); color:var(--text);
   font:inherit; transition:border-color .15s ease, box-shadow .15s ease;
 }
-.input:hover{border-color:#cdd3de}
+.input:hover{border-color:#c9cfd8}
 .input:focus{border-color:var(--primary); box-shadow:0 0 0 3px var(--primary-soft); outline:none}
 .input-sm{padding:.28rem .55rem; font-size:.83rem; width:auto; max-width:10rem; border-radius:8px}
 .field-label{display:block; font-size:.83rem; font-weight:700; color:var(--muted); margin:.75rem 0 .3rem}
@@ -119,23 +134,30 @@ textarea.input{resize:vertical}
 select.input{cursor:pointer}
 
 /* ================= Tiles ================= */
-.tiles{display:grid; grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); gap:.9rem; margin-bottom:1rem}
-.tile{border-radius:var(--radius); padding:1rem 1.1rem; text-align:start; position:relative; overflow:hidden; transition:box-shadow .2s ease, border-color .2s ease}
-a.tile-link:hover{box-shadow:var(--shadow-lg); border-color:#cdd3de; text-decoration:none}
-.tile::before{content:""; position:absolute; inset-inline-start:0; top:0; bottom:0; width:3px}
-.tile:nth-child(1)::before{background:var(--primary)}
-.tile:nth-child(2)::before{background:#d97706}
-.tile:nth-child(3)::before{background:#059669}
-.tile:nth-child(4)::before{background:#dc2626}
-.tile:nth-child(5)::before{background:#d97706}
-.tile-num{font-size:1.9rem; font-weight:800; line-height:1.3; color:var(--text); font-variant-numeric:tabular-nums}
-.tile-blue .tile-num{color:#b45309}
-.tile-green .tile-num{color:#047857}
-.tile-red .tile-num{color:#b91c1c}
-.tile-orange .tile-num{color:#b45309}
-.tile-label{color:var(--muted); font-size:.82rem; font-weight:700; margin-top:.1rem}
+/* ================= Stat ledger (the memorable element) =================
+   One horizontal strip, divided by hairlines, big tabular numerals,
+   a thin colored rule under each cell. This is the first thing seen. */
+.tiles{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:0; margin-bottom:1.1rem;
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden}
+.tile{padding:1rem 1.15rem; text-align:start; position:relative;
+  border-inline-end:1px solid var(--line-soft); transition:background .15s ease}
+.tile:last-child{border-inline-end:none}
+/* thin colored rule under each cell = the only decoration */
+.tile::after{content:""; position:absolute; inset-inline-start:1.15rem; bottom:0; width:26px; height:3px; border-radius:2px 2px 0 0}
+.tile:nth-child(1)::after{background:var(--primary)}
+.tile:nth-child(2)::after{background:var(--orange)}
+.tile:nth-child(3)::after{background:var(--green)}
+.tile:nth-child(4)::after{background:var(--red)}
+.tile:nth-child(5)::after{background:var(--orange)}
 a.tile-link{display:block; color:inherit; text-decoration:none}
-.tiles-hint{text-align:center; margin:-.4rem 0 1.1rem; font-size:.78rem}
+a.tile-link:hover{background:var(--surface-2); text-decoration:none}
+.tile-num{font-size:2rem; font-weight:800; line-height:1.15; color:var(--text); letter-spacing:-.02em}
+.tile-blue .tile-num{color:var(--orange)}
+.tile-green .tile-num{color:var(--green)}
+.tile-red .tile-num{color:var(--red)}
+.tile-orange .tile-num{color:var(--orange)}
+.tile-label{color:var(--muted); font-size:.78rem; font-weight:700; margin-top:.15rem}
+.tiles-hint{text-align:center; margin:-.5rem 0 1.1rem; font-size:.76rem; color:var(--muted)}
 
 .btn-label{margin-inline-start:.3rem; font-size:.78rem}
 @media (max-width:700px){.btn-label{display:none}}
@@ -233,16 +255,16 @@ a.tile-link{display:block; color:inherit; text-decoration:none}
 .trend-grid{stroke:var(--glass-border); stroke-width:1}
 
 /* ================= Badges ================= */
-.badge{display:inline-block; border-radius:999px; padding:.12rem .68rem; font-size:.75rem; font-weight:700; white-space:nowrap; vertical-align:middle; border:1px solid transparent}
-.badge-status-todo{background:var(--primary-soft); color:var(--primary); border-color:#dfe3fb}
-.badge-status-in_progress{background:var(--orange-bg); color:var(--orange); border-color:#fde9c8}
-.badge-status-done{background:var(--green-bg); color:var(--green); border-color:#cdefdd}
-.badge-prio-low{background:var(--surface-2); color:var(--muted); border-color:var(--glass-border)}
-.badge-prio-medium{background:var(--violet-bg); color:var(--violet); border-color:#e4dcf7}
-.badge-prio-high{background:var(--orange-bg); color:var(--orange); border-color:#fde9c8}
-.badge-prio-critical{background:var(--red-bg); color:var(--red); border-color:#f6d4d4}
-.badge-overdue{background:var(--red-bg); color:var(--red); border-color:#f6d4d4}
-.badge-delayed{background:var(--orange-bg); color:var(--orange); border-color:#fde9c8; font-weight:800}
+.badge{display:inline-block; border-radius:999px; padding:.1rem .62rem; font-size:.73rem; font-weight:700; white-space:nowrap; vertical-align:middle; border:1px solid transparent}
+.badge-status-todo{background:var(--primary-soft); color:var(--primary); border-color:var(--primary-line)}
+.badge-status-in_progress{background:var(--orange-bg); color:var(--orange); border-color:var(--orange-line)}
+.badge-status-done{background:var(--green-bg); color:var(--green); border-color:var(--green-line)}
+.badge-prio-low{background:var(--surface-2); color:var(--muted); border-color:var(--line)}
+.badge-prio-medium{background:var(--violet-bg); color:var(--violet); border-color:var(--violet-line)}
+.badge-prio-high{background:var(--orange-bg); color:var(--orange); border-color:var(--orange-line)}
+.badge-prio-critical{background:var(--red-bg); color:var(--red); border-color:var(--red-line)}
+.badge-overdue{background:var(--red-bg); color:var(--red); border-color:var(--red-line)}
+.badge-delayed{background:var(--orange-bg); color:var(--orange); border-color:var(--orange-line); font-weight:800}
 .badge-kind-delay{background:var(--orange-bg); color:var(--orange)}
 .badge-kind-delay_cleared{background:var(--green-bg); color:var(--green)}
 .badge-warn{background:var(--orange-bg); color:var(--orange)}
@@ -257,16 +279,16 @@ a.tile-link{display:block; color:inherit; text-decoration:none}
 
 /* ================= Flash / banner ================= */
 .flash{border-radius:var(--radius-sm); padding:.65rem 1.1rem; margin-bottom:.9rem; font-weight:700; border:1px solid transparent}
-.flash-success{background:var(--green-bg); color:var(--green); border-color:#cdefdd}
-.flash-error{background:var(--red-bg); color:var(--red); border-color:#f6d4d4}
+.flash-success{background:var(--green-bg); color:var(--green); border-color:var(--green-line)}
+.flash-error{background:var(--red-bg); color:var(--red); border-color:var(--red-line)}
 .banner{display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; border-radius:var(--radius-sm); padding:.75rem 1.1rem; margin-bottom:1.1rem; font-weight:700}
-.banner-warn{background:var(--orange-bg); color:var(--orange); border:1px solid #fde9c8}
+.banner-warn{background:var(--orange-bg); color:var(--orange); border:1px solid var(--orange-line)}
 .banner-actions{display:flex; gap:.45rem}
 
 /* ================= Tables ================= */
 .table-wrap{overflow-x:auto; padding:.5rem}
 .table{width:100%; border-collapse:separate; border-spacing:0; font-size:.9rem}
-.table th{color:var(--muted); text-align:start; font-size:.78rem; font-weight:800; padding:.6rem .65rem; border-bottom:1.5px solid var(--glass-border); white-space:nowrap}
+.table th{color:var(--muted); text-align:start; font-size:.74rem; font-weight:700; padding:.55rem .65rem; border-bottom:1px solid var(--line); white-space:nowrap; letter-spacing:.01em}
 .table td{padding:.6rem .65rem; border-bottom:1px solid var(--glass-border); vertical-align:middle}
 .table tr:last-child td{border-bottom:none}
 .table tbody tr{transition:background .15s ease}
@@ -318,23 +340,22 @@ a.tile-link{display:block; color:inherit; text-decoration:none}
 .timeline-time{color:var(--muted); font-size:.78rem; margin-inline-start:auto}
 .timeline-body{margin-top:.35rem; white-space:pre-wrap}
 
-/* ================= Board (member view) — glassy task boxes ================= */
-.board{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:1.1rem; align-items:start}
-.board-col{border-radius:var(--radius); padding:.9rem}
-.board-title{display:flex; align-items:center; gap:.55rem; margin:.1rem 0 .8rem; font-size:.92rem}
+/* ================= Board (member view) ================= */
+.board{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:1rem; align-items:start}
+.board-col{border-radius:var(--radius); padding:.9rem; background:var(--surface-2); border:1px solid var(--line-soft)}
+.board-title{display:flex; align-items:center; gap:.55rem; margin:.1rem 0 .8rem; font-size:.9rem; font-weight:700}
 .task-card{
   display:block; color:var(--text); position:relative; overflow:hidden;
-  background:var(--surface); border:1px solid var(--glass-border);
+  background:var(--surface); border:1px solid var(--line);
   border-radius:var(--radius-sm); padding:.8rem 1rem; margin-bottom:.7rem;
-  box-shadow:var(--shadow);
-  transition:box-shadow .2s ease, border-color .2s ease;
+  transition:border-color .2s ease;
 }
 .task-card::before{content:""; position:absolute; inset-inline-start:0; top:0; bottom:0; width:3px}
-.task-card.prio-low::before{background:#94a3b8}
-.task-card.prio-medium::before{background:#8b5cf6}
-.task-card.prio-high::before{background:#d97706}
-.task-card.prio-critical::before{background:#dc2626}
-.task-card:hover{box-shadow:var(--shadow-lg); border-color:#cdd3de; text-decoration:none}
+.task-card.prio-low::before{background:#98a2b3}
+.task-card.prio-medium::before{background:var(--violet)}
+.task-card.prio-high::before{background:var(--orange)}
+.task-card.prio-critical::before{background:var(--red)}
+.task-card:hover{border-color:#c9cfd8; text-decoration:none}
 .task-card-title{font-weight:800; margin-bottom:.35rem; font-size:.95rem}
 .task-card-meta{display:flex; gap:.45rem; align-items:center; flex-wrap:wrap; font-size:.78rem}
 .task-card{display:flex; flex-direction:column}
@@ -354,6 +375,7 @@ a.tile-link{display:block; color:inherit; text-decoration:none}
 .cell-sub{font-size:.75rem; color:var(--muted); margin-top:.15rem}
 .row-overdue{background:var(--red-bg)}
 .row-delayed{background:var(--orange-bg)}
+.table tbody tr:hover{background:var(--surface-2)}
 
 /* Pagination */
 .pagination{display:flex; align-items:center; justify-content:center; gap:.35rem; flex-wrap:wrap; margin:1.1rem 0 .2rem}
@@ -374,9 +396,9 @@ a.tile-link{display:block; color:inherit; text-decoration:none}
 
 /* ================= Login ================= */
 .login-body{align-items:center; justify-content:center}
-.login-wrap{width:100%; max-width:410px; padding:1rem; margin:auto}
-.login-card{padding:2.2rem 1.9rem; border-radius:16px; box-shadow:var(--shadow-lg)}
-.login-title{margin:0 0 .2rem; font-size:1.3rem; text-align:center; font-weight:800; color:var(--text); letter-spacing:-.01em}
+.login-wrap{width:100%; max-width:400px; padding:1rem; margin:auto}
+.login-card{padding:2.2rem 1.9rem; border-radius:var(--radius); box-shadow:var(--shadow-lg); border:1px solid var(--line)}
+.login-title{margin:0 0 .2rem; font-size:1.25rem; text-align:center; font-weight:800; color:var(--text); letter-spacing:-.02em}
 .login-logo{display:block; width:min(220px, 70%); height:auto; margin:0 auto .9rem; color:var(--text)}
 .login-actions{display:flex; justify-content:center; gap:.5rem; margin-top:.9rem}
 
