@@ -7,7 +7,7 @@
     <form method="get" class="search-form">
       <input class="input" type="search" name="q" value="{{ q }}" placeholder="{{ t('search') }}…" dir="auto">
     </form>
-    <a class="btn btn-primary" href="{{ url_for('my_task_new') }}">＋ {{ t('new_own_task') }}</a>
+    <a class="btn btn-primary" href="{{ url_for('my_task_new') }}">{{ t('new_own_task') }}</a>
   </div>
 </div>
 
@@ -66,15 +66,13 @@
 </div>
 {% elif q %}
 <div class="empty card">
-  <p class="empty-emoji">🔍</p>
   <p>{{ t('no_tasks_filter') }}</p>
   <a class="btn btn-ghost" href="{{ url_for('my_tasks') }}">✕ {{ t('filter_clear') }}</a>
 </div>
 {% else %}
 <div class="empty card">
-  <p class="empty-emoji">🌤</p>
   <p>{{ t('empty_my') }}</p>
-  <a class="btn btn-primary" href="{{ url_for('my_task_new') }}">＋ {{ t('new_own_task') }}</a>
+  <a class="btn btn-primary" href="{{ url_for('my_task_new') }}">{{ t('new_own_task') }}</a>
 </div>
 {% endif %}
 {% endblock %}

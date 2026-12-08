@@ -8,10 +8,10 @@
       <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
       <input type="hidden" name="fmt" value="both">
       <button class="btn btn-ai" type="submit" id="report-btn" title="{{ t('ai_report_hint') }}" data-working="{{ t('ai_report_working') }}" data-done="{{ t('report_downloaded') }}" data-error="{{ t('report_failed_short') }}">
-        🤖 {{ t('ai_report') }}
+        {{ t('ai_report') }}
       </button>
     </form>
-    <a class="btn btn-primary" href="{{ url_for('admin_task_new') }}">＋ {{ t('new_task') }}</a>
+    <a class="btn btn-primary" href="{{ url_for('admin_task_new') }}">{{ t('new_task') }}</a>
   </div>
 </div>
 
@@ -22,7 +22,7 @@
   <a class="tile tile-link" href="{{ url_for('admin_tasks', overdue='1') }}" title="{{ t('overdue_only') }}"><div class="tile-num">{{ t_num(overdue) }}</div><div class="tile-label">{{ t('overdue') }}</div></a>
   <a class="tile tile-link" href="{{ url_for('admin_tasks', delayed='1') }}" title="{{ t('delayed_only') }}"><div class="tile-num">{{ t_num(delayed) }}</div><div class="tile-label">{{ t('tile_delayed') }}</div></a>
 </div>
-<p class="tiles-hint muted">💡 {{ t('tip_click_tiles') }}</p>
+<p class="tiles-hint muted">{{ t('tip_click_tiles') }}</p>
 
 <div class="dash-cols">
 <div class="dash-main">
@@ -63,16 +63,16 @@
   </div>
 
   <div class="card chart-row-card chart-wide">
-    <h2>📈 {{ t('chart_series_title') }}</h2>
+    <h2>{{ t('chart_series_title') }}</h2>
     <div id="chart-series" class="chart-loading">{{ t('chart_loading') }}</div>
   </div>
   <div class="charts-half">
     <div class="card chart-row-card">
-      <h2>👥 {{ t('chart_members') }}</h2>
+      <h2>{{ t('chart_members') }}</h2>
       <div id="chart-members" class="chart-loading">{{ t('chart_loading') }}</div>
     </div>
     <div class="card chart-row-card">
-      <h2>🍩 {{ t('chart_status') }}</h2>
+      <h2>{{ t('chart_status') }}</h2>
       <div id="chart-status" class="chart-loading">{{ t('chart_loading') }}</div>
     </div>
   </div>
@@ -81,7 +81,7 @@
 
 <aside class="dash-side">
   <div class="card side-tasks-card">
-    <h2>📌 {{ t('tasks_by_due') }} <a class="see-all" href="{{ url_for('admin_tasks') }}">{{ t('view_all_tasks') }} →</a></h2>
+    <h2>{{ t('tasks_by_due') }} <a class="see-all" href="{{ url_for('admin_tasks') }}">{{ t('view_all_tasks') }}</a></h2>
     {% if due_sorted %}
     <ul class="side-task-list">
       {% for task in due_sorted %}
@@ -153,9 +153,8 @@
 <div class="empty card">{{ t('no_tasks_filter') }}</div>
 {% else %}
 <div class="empty card">
-  <p class="empty-emoji">📭</p>
   <p>{{ t('no_tasks') }}</p>
-  <a class="btn btn-primary" href="{{ url_for('admin_task_new') }}">＋ {{ t('new_task') }}</a>
+  <a class="btn btn-primary" href="{{ url_for('admin_task_new') }}">{{ t('new_task') }}</a>
 </div>
 {% endif %}
 {% endblock %}

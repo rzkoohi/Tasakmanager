@@ -3,10 +3,10 @@
 {% block content %}
 <div class="page-head">
   <div>
-    <h1>📋 {{ t('all_tasks') }}</h1>
+    <h1>{{ t('all_tasks') }}</h1>
     <p class="muted" style="margin:.2rem 0 0">{{ t('all_tasks_hint') }} — {{ t('results_for', n=t_num(total_filtered)) }}</p>
   </div>
-  <a class="btn btn-primary" href="{{ url_for('admin_task_new') }}">＋ {{ t('new_task') }}</a>
+  <a class="btn btn-primary" href="{{ url_for('admin_task_new') }}">{{ t('new_task') }}</a>
 </div>
 
 <form class="filters card" method="get" action="{{ url_for('admin_tasks') }}">
@@ -109,12 +109,11 @@
 {% endif %}
 {% else %}
 <div class="empty card">
-  <p class="empty-emoji">{% if q or f_member or f_status or f_priority or f_overdue or f_delayed %}🔍{% else %}📭{% endif %}</p>
   <p>{{ t('no_tasks_filter') if (q or f_member or f_status or f_priority or f_overdue or f_delayed) else t('no_tasks') }}</p>
   {% if q or f_member or f_status or f_priority or f_overdue or f_delayed %}
   <a class="btn btn-ghost" href="{{ url_for('admin_tasks') }}">✕ {{ t('filter_clear') }}</a>
   {% else %}
-  <a class="btn btn-primary" href="{{ url_for('admin_task_new') }}">＋ {{ t('new_task') }}</a>
+  <a class="btn btn-primary" href="{{ url_for('admin_task_new') }}">{{ t('new_task') }}</a>
   {% endif %}
 </div>
 {% endif %}
