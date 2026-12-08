@@ -4,14 +4,14 @@
    (Palette from the AI Agent Dashboard design system spec.)
    ================================================================ */
 :root{
-  --bg:#f8fafc;            /* Background Canvas */
+  --bg:#eef1f8;            /* soft periwinkle canvas (AlphaWave style) */
   --surface:#ffffff;       /* Card Surface */
-  --surface-2:#f1f5f9;     /* slate-100 inset */
-  --surface-3:#e2e8f0;     /* slate-200 */
+  --surface-2:#f4f6fb;     /* soft inset */
+  --surface-3:#e8ecf5;
   --glass:var(--surface);
   --glass-strong:var(--surface);
-  --line:#e2e8f0;          /* Subtle Border */
-  --line-soft:#eef2f6;
+  --line:#e4e8f1;          /* Subtle Border */
+  --line-soft:#edf0f7;
   --glass-border:var(--line);
   --hairline:var(--line-soft);
   --text:#0f172a;          /* Primary Text (slate-900) */
@@ -142,29 +142,32 @@ textarea.input{resize:vertical}
 select.input{cursor:pointer}
 
 /* ================= Tiles ================= */
-/* ================= Stat cards (the memorable element) =================
-   Elegant white cards, soft shadow, a thin colored top rule +
-   colored numeral. Minimal but each metric reads instantly. */
-.tiles{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:.9rem; margin-bottom:1.3rem}
+/* ================= Stat cards (AlphaWave style) =================
+   White card, colored icon chip, big numeral, trend arrow +
+   sparkline. Each metric reads instantly. */
+.tiles{display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:1rem; margin-bottom:1.3rem}
 .tile{padding:1.1rem 1.2rem; text-align:start; position:relative; border-radius:var(--radius);
   background:var(--surface); border:1px solid var(--line); box-shadow:var(--shadow);
-  overflow:hidden; transition:transform .2s ease, box-shadow .2s ease}
-/* thin colored top rule = the only decoration per card */
-.tile::before{content:""; position:absolute; inset-inline-start:0; inset-inline-end:0; top:0; height:3px}
-.tile:nth-child(1)::before{background:var(--primary)}
-.tile:nth-child(2)::before{background:var(--orange)}
-.tile:nth-child(3)::before{background:var(--green)}
-.tile:nth-child(4)::before{background:var(--red)}
-.tile:nth-child(5)::before{background:var(--cyan)}
+  transition:transform .2s ease, box-shadow .2s ease}
 a.tile-link{display:block; color:inherit; text-decoration:none}
 a.tile-link:hover{transform:translateY(-3px); box-shadow:var(--shadow-lg); text-decoration:none}
-.tile-num{font-size:2.1rem; font-weight:800; line-height:1.1; letter-spacing:-.03em; color:var(--text)}
-.tile:nth-child(1) .tile-num{color:var(--primary)}
-.tile:nth-child(2) .tile-num{color:var(--orange-text)}
-.tile:nth-child(3) .tile-num{color:var(--green-text)}
-.tile:nth-child(4) .tile-num{color:var(--red-text)}
-.tile:nth-child(5) .tile-num{color:var(--cyan)}
-.tile-label{font-size:.78rem; font-weight:600; margin-top:.25rem; color:var(--muted)}
+/* colored icon chip (top) */
+.tile-chip{width:34px; height:34px; border-radius:10px; display:flex; align-items:center;
+  justify-content:center; font-size:1rem; margin-bottom:.6rem}
+.tile:nth-child(1) .tile-chip{background:var(--primary-soft); color:var(--primary)}
+.tile:nth-child(2) .tile-chip{background:var(--orange-bg); color:var(--orange-text)}
+.tile:nth-child(3) .tile-chip{background:var(--green-bg); color:var(--green-text)}
+.tile:nth-child(4) .tile-chip{background:var(--red-bg); color:var(--red-text)}
+.tile:nth-child(5) .tile-chip{background:var(--cyan-soft); color:#0e7490}
+.tile-num{font-size:1.9rem; font-weight:800; line-height:1.15; letter-spacing:-.03em; color:var(--text)}
+.tile-label{font-size:.78rem; font-weight:600; margin-top:.15rem; color:var(--muted)}
+/* trend row: arrow + percent + sparkline */
+.tile-trend{display:flex; align-items:center; gap:.4rem; margin-top:.5rem; font-size:.72rem; font-weight:700}
+.tile-trend .up{color:var(--green-text)}
+.tile-trend .down{color:var(--red-text)}
+.tile-trend .flat{color:var(--muted)}
+.tile-spark{margin-inline-start:auto; opacity:.9}
+.tile-spark svg{display:block}
 .tiles-hint{text-align:center; margin:-.7rem 0 1.2rem; font-size:.76rem; color:var(--muted)}
 
 .btn-label{margin-inline-start:.3rem; font-size:.78rem}

@@ -16,11 +16,36 @@
 </div>
 
 <div class="tiles">
-  <a class="tile tile-link" href="{{ url_for('admin_tasks') }}" title="{{ t('view_all_tasks') }}"><div class="tile-num">{{ t_num(total) }}</div><div class="tile-label">{{ t('total') }}</div></a>
-  <a class="tile tile-link" href="{{ url_for('admin_tasks', status='in_progress') }}" title="{{ t('view_all_tasks') }}"><div class="tile-num">{{ t_num(in_progress) }}</div><div class="tile-label">{{ t('in_progress') }}</div></a>
-  <a class="tile tile-link" href="{{ url_for('admin_tasks', status='done') }}" title="{{ t('view_all_tasks') }}"><div class="tile-num">{{ t_num(done) }}</div><div class="tile-label">{{ t('done') }}</div></a>
-  <a class="tile tile-link" href="{{ url_for('admin_tasks', overdue='1') }}" title="{{ t('overdue_only') }}"><div class="tile-num">{{ t_num(overdue) }}</div><div class="tile-label">{{ t('overdue') }}</div></a>
-  <a class="tile tile-link" href="{{ url_for('admin_tasks', delayed='1') }}" title="{{ t('delayed_only') }}"><div class="tile-num">{{ t_num(delayed) }}</div><div class="tile-label">{{ t('tile_delayed') }}</div></a>
+  <a class="tile tile-link" href="{{ url_for('admin_tasks') }}" title="{{ t('view_all_tasks') }}">
+    <div class="tile-chip">📋</div>
+    <div class="tile-num">{{ t_num(total) }}</div>
+    <div class="tile-label">{{ t('total') }}</div>
+    <div class="tile-trend"><span class="flat">{{ t('tile_total_trend') }}</span></div>
+  </a>
+  <a class="tile tile-link" href="{{ url_for('admin_tasks', status='in_progress') }}" title="{{ t('view_all_tasks') }}">
+    <div class="tile-chip">⚡</div>
+    <div class="tile-num">{{ t_num(in_progress) }}</div>
+    <div class="tile-label">{{ t('in_progress') }}</div>
+    <div class="tile-trend"><span class="flat">{{ t('tile_ip_trend') }}</span></div>
+  </a>
+  <a class="tile tile-link" href="{{ url_for('admin_tasks', status='done') }}" title="{{ t('view_all_tasks') }}">
+    <div class="tile-chip">✅</div>
+    <div class="tile-num">{{ t_num(done) }}</div>
+    <div class="tile-label">{{ t('done') }}</div>
+    {% if total %}<div class="tile-trend"><span class="up">↑ {{ t_num((done * 100 // total)) }}٪</span> <span class="flat">{{ t('tile_done_pct') }}</span></div>{% else %}<div class="tile-trend"><span class="flat">—</span></div>{% endif %}
+  </a>
+  <a class="tile tile-link" href="{{ url_for('admin_tasks', overdue='1') }}" title="{{ t('overdue_only') }}">
+    <div class="tile-chip">⚠️</div>
+    <div class="tile-num">{{ t_num(overdue) }}</div>
+    <div class="tile-label">{{ t('overdue') }}</div>
+    {% if overdue %}<div class="tile-trend"><span class="down">↓ {{ t('tile_needs_attention') }}</span></div>{% else %}<div class="tile-trend"><span class="up">✓ {{ t('tile_all_good') }}</span></div>{% endif %}
+  </a>
+  <a class="tile tile-link" href="{{ url_for('admin_tasks', delayed='1') }}" title="{{ t('delayed_only') }}">
+    <div class="tile-chip">⏳</div>
+    <div class="tile-num">{{ t_num(delayed) }}</div>
+    <div class="tile-label">{{ t('tile_delayed') }}</div>
+    {% if delayed %}<div class="tile-trend"><span class="down">↓ {{ t('tile_needs_attention') }}</span></div>{% else %}<div class="tile-trend"><span class="up">✓ {{ t('tile_all_good') }}</span></div>{% endif %}
+  </a>
 </div>
 <p class="tiles-hint muted">{{ t('tip_click_tiles') }}</p>
 
@@ -87,7 +112,7 @@
       {% for task in due_sorted %}
       <li>
         <a class="side-task {{ 'side-overdue' if task.is_overdue }}" href="{{ url_for('admin_task_detail', task_id=task.id) }}" dir="auto" title="{{ task.title }}">
-          <span class="side-task-dot" style="background:{{ '#6366f1' if task.status=='todo' else ('#f59e0b' if task.status=='in_progress' else '#10b981') }}"></span>
+          <span class="side-task-dot" style="background:{{ '#4f46e5' if task.status=='todo' else ('#f59e0b' if task.status=='in_progress' else '#10b981') }}"></span>
           <span class="side-task-title">{{ task.title }}</span>
           {% if task.is_overdue %}<span class="badge badge-overdue">{{ t('days_overdue', n=t_num(task.due_n)) }}</span>
           {% elif task.due_indicator == 'due_today' %}<span class="badge badge-warn">{{ t('due_today') }}</span>

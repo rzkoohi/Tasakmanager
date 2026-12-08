@@ -98,6 +98,23 @@
       xt.textContent = labels[i];
       svg.appendChild(xt);
     }
+    // area fill under the first (strongest) series - AlphaWave style
+    if (series.length) {
+      var s0 = series[0];
+      var areaD = "M" + X(0).toFixed(1) + " " + Y(0).toFixed(1);
+      s0.values.forEach(function (v, i) {
+        areaD += " L" + X(i).toFixed(1) + " " + Y(v).toFixed(1);
+      });
+      areaD += " L" + X(n - 1).toFixed(1) + " " + Y(0).toFixed(1) + " Z";
+      var grad = svgEl("linearGradient", { id: "seriesAreaGrad", x1: "0", y1: "0", x2: "0", y2: "1" });
+      var st1 = svgEl("stop", { offset: "0%", "stop-color": s0.color, "stop-opacity": "0.22" });
+      var st2 = svgEl("stop", { offset: "100%", "stop-color": s0.color, "stop-opacity": "0.02" });
+      grad.appendChild(st1); grad.appendChild(st2);
+      var defs = svgEl("defs", {});
+      defs.appendChild(grad);
+      svg.appendChild(defs);
+      svg.appendChild(svgEl("path", { d: areaD, fill: "url(#seriesAreaGrad)", stroke: "none" }));
+    }
     // series lines + dots
     series.forEach(function (s) {
       var d = "";
