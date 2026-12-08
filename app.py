@@ -147,6 +147,9 @@ def _migrate(conn):
     cols = [r["name"] for r in conn.execute("PRAGMA table_info(tasks)")]
     if "delayed" not in cols:
         conn.execute("ALTER TABLE tasks ADD COLUMN delayed INTEGER NOT NULL DEFAULT 0")
+    ucols = [r["name"] for r in conn.execute("PRAGMA table_info(users)")]
+    if "deleted_at" not in ucols:
+        conn.execute("ALTER TABLE users ADD COLUMN deleted_at TEXT")
     row = conn.execute(
         "SELECT sql FROM sqlite_master WHERE type='table' AND name='task_updates'").fetchone()
     sql = row["sql"] if row and row["sql"] else ""
@@ -548,7 +551,8 @@ def create_app(test_config=None):
                 password = request.form.get("password") or ""
                 user = query_one("SELECT * FROM users WHERE username = ?",
                                  (username,))
-                if user and check_password_hash(user["password_hash"], password):
+                if user and user["password_hash"] and check_password_hash(
+                        user["password_hash"], password):
                     if not user["is_active"]:
                         error = translate("account_deactivated")
                     else:
@@ -640,7 +644,8 @@ def create_app(test_config=None):
         """Dedicated all-tasks list with filters (tiles link here)."""
         lang = current_lang()
         tasks = query_all("SELECT * FROM tasks")
-        members = query_all("SELECT * FROM users ORDER BY username")
+        members = query_all(
+            "SELECT * FROM users WHERE deleted_at IS NULL ORDER BY username")
         name_by_id = {m["id"]: m["display_name"] for m in members}
 
         q = (request.args.get("q") or "").strip()
@@ -649,6 +654,8 @@ def create_app(test_config=None):
         f_priority = request.args.get("priority") or ""
         f_delayed = request.args.get("delayed") == "1"
         f_overdue = request.args.get("overdue") == "1"
+        members = query_all(
+            "SELECT * FROM users WHERE deleted_at IS NULL ORDER BY username")
 
         filtered = []
         for task in tasks:
@@ -769,7 +776,8 @@ def create_app(test_config=None):
     def admin_dashboard():
         lang = current_lang()
         tasks = query_all("SELECT * FROM tasks")
-        members = query_all("SELECT * FROM users ORDER BY username")
+        members = query_all(
+            "SELECT * FROM users WHERE deleted_at IS NULL ORDER BY username")
 
         total = len(tasks)
         in_progress = sum(1 for x in tasks if x["status"] == "in_progress")
@@ -859,7 +867,8 @@ def create_app(test_config=None):
         now_t = jalali.tehran_now()
         tasks = query_all("SELECT * FROM tasks")
         members = query_all(
-            "SELECT * FROM users WHERE role='member' ORDER BY display_name")
+            "SELECT * FROM users WHERE role='member' AND deleted_at IS NULL"
+            " ORDER BY display_name")
         name_by_id = {m["id"]: m["display_name"] for m in members}
         earliest = None
         for t in tasks:
@@ -951,8 +960,9 @@ def create_app(test_config=None):
                 assigned = request.form.get("assigned_to") or ""
                 assigned = normalize_int(assigned) if assigned else None
                 if assigned is not None:
-                    target = query_one("SELECT * FROM users WHERE id = ? AND role='member'",
-                                       (assigned,))
+                    target = query_one(
+                        "SELECT * FROM users WHERE id = ? AND role='member'"
+                        " AND deleted_at IS NULL", (assigned,))
                     if target is None or not target["is_active"]:
                         flash(translate("cannot_assign_to_inactive"), "error")
                         assigned = None
@@ -970,7 +980,8 @@ def create_app(test_config=None):
                 flash(translate("task_created"), "success")
                 return redirect(url_for("admin_dashboard"))
         members = query_all(
-            "SELECT * FROM users WHERE role='member' AND is_active=1 ORDER BY display_name")
+            "SELECT * FROM users WHERE role='member' AND is_active=1"
+            " AND deleted_at IS NULL ORDER BY display_name")
         return render_template("task_form.html", task=None, members=members,
                                priorities=PRIORITIES)
 
@@ -998,7 +1009,8 @@ def create_app(test_config=None):
                 flash(translate("task_updated"), "success")
                 return redirect(url_for("admin_task_detail", task_id=task_id))
         members = query_all(
-            "SELECT * FROM users WHERE role='member' ORDER BY display_name")
+            "SELECT * FROM users WHERE role='member' AND deleted_at IS NULL"
+            " ORDER BY display_name")
         return render_template("task_form.html", task=task, members=members,
                                priorities=PRIORITIES)
 
@@ -1061,7 +1073,8 @@ def create_app(test_config=None):
     @app.route("/admin/members")
     @admin_required
     def admin_members():
-        members = query_all("SELECT * FROM users ORDER BY id")
+        members = query_all(
+            "SELECT * FROM users ORDER BY (deleted_at IS NOT NULL), id")
         counts = {}
         for m in members:
             counts[m["id"]] = query_one(
@@ -1092,7 +1105,10 @@ def create_app(test_config=None):
     @app.route("/admin/members/<int:user_id>/reset-password", methods=["POST"])
     @admin_required
     def admin_member_reset(user_id):
-        get_user_or_404(user_id)
+        user = get_user_or_404(user_id)
+        if user["deleted_at"]:
+            flash(translate("member_deleted"), "error")
+            return redirect(url_for("admin_members"))
         new_password = request.form.get("password") or ""
         if len(new_password) < 4:
             flash(translate("password_too_short"), "error")
@@ -1106,12 +1122,40 @@ def create_app(test_config=None):
     @admin_required
     def admin_member_toggle(user_id):
         user = get_user_or_404(user_id)
-        if user["role"] == "admin":
+        if user["role"] == "admin" or user["deleted_at"]:
             flash(translate("no_update_permission"), "error")
         else:
             execute("UPDATE users SET is_active = ? WHERE id = ?",
                     (0 if user["is_active"] else 1, user_id))
             flash(translate("member_updated"), "success")
+        return redirect(url_for("admin_members"))
+
+    @app.route("/admin/members/<int:user_id>/delete", methods=["POST"])
+    @admin_required
+    def admin_member_delete(user_id):
+        """Soft-delete a member: the account can never log in again and the
+        username is released for reuse, but their tasks are KEPT (unassigned,
+        ready for reassignment) and their activity-log entries stay intact
+        with their name, so history remains truthful."""
+        user = get_user_or_404(user_id)
+        if user["role"] == "admin":
+            flash(translate("cannot_delete_admin"), "error")
+            return redirect(url_for("admin_members"))
+        if user["id"] == current_user()["id"]:
+            flash(translate("cannot_delete_self"), "error")
+            return redirect(url_for("admin_members"))
+        # 1) Keep their tasks: unassign so they can be reassigned later.
+        execute("UPDATE tasks SET assigned_to = NULL, updated_at = ?"
+                " WHERE assigned_to = ?", (now_iso(), user_id))
+        # 2) Kill the account: release the username for reuse, destroy the
+        #    password, mark deleted. The row stays so task_updates keeps
+        #    valid author references and the history shows their name.
+        execute("UPDATE users SET username = ?, display_name = ?,"
+                " password_hash = '', is_active = 0, deleted_at = ?"
+                " WHERE id = ?",
+                ("deleted-%d" % user_id, user["display_name"],
+                 now_iso(), user_id))
+        flash(translate("member_deleted"), "success")
         return redirect(url_for("admin_members"))
 
     # -------------------------------------------------------------- member
@@ -1301,7 +1345,8 @@ def create_app(test_config=None):
         for upd in updates:
             upd["created_at_fmt"] = fmt_dt(upd["created_at"], lang)
         members_all = query_all(
-            "SELECT * FROM users WHERE role='member' ORDER BY display_name")
+            "SELECT * FROM users WHERE role='member' AND deleted_at IS NULL"
+            " ORDER BY display_name")
         return render_template(
             "task_detail.html", task=data, updates=updates,
             members_all=members_all,
@@ -1320,6 +1365,6 @@ def create_app(test_config=None):
 app = create_app()
 
 if __name__ == "__main__":
-    # Default port 5040 (Windows-friendly, non-privileged). Override: set PORT=xxxx
-    port = int(os.environ.get("PORT", "5040"))
+    # Default port 5005. Override: set PORT=xxxx
+    port = int(os.environ.get("PORT", "5005"))
     app.run(host="0.0.0.0", port=port, threaded=True)

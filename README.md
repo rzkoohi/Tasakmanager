@@ -13,20 +13,20 @@ Self-contained and offline: Flask + SQLite + Jinja2 + hand-written JS/CSS. No CD
 ۱. Python 3.9+ را نصب کنید (در نصب‌کننده تیک **Add python.exe to PATH** را بزنید).
 ۲. روی **`run.bat`** دابل‌کلیک کنید. تمام!
 
-سپس در مرورگر باز کنید: **http://localhost:5040**
+سپس در مرورگر باز کنید: **http://localhost:5005**
 
 ```bat
-run.bat        :: نصب وابستگی‌ها + اجرای سرور روی پورت 5040
+run.bat        :: نصب وابستگی‌ها + اجرای سرور روی پورت 5005
 ```
 
-تغییر پورت: در run.bat خط `set PORT=5040` را عوض کنید، یا:
+تغییر پورت: در run.bat خط `set PORT=5005` را عوض کنید، یا:
 ```bat
 set PORT=8080 && python app.py
 ```
 
 ### لینوکس / مک
 ```bash
-chmod +x run.sh && ./run.sh      # پورت پیش‌فرض 5040
+chmod +x run.sh && ./run.sh      # پورت پیش‌فرض 5005
 ```
 
 ### ورود پیش‌فرض
@@ -66,11 +66,11 @@ Use `fill="currentColor"` so it adapts to dark mode automatically.
 
 ```bash
 pip install -r requirements.txt
-python app.py            # http://0.0.0.0:5040
+python app.py            # http://0.0.0.0:5005
 ```
 
 متغیرهای محیطی / Environment variables:
-- `PORT` — پورت سرور (پیش‌فرض `5040`)
+- `PORT` — پورت سرور (پیش‌فرض `5005`)
 - `SECRET_KEY` — کلید امنیتی (اگر ست نکنید، در اولین اجرا ساخته و در `instance/secret_key` ذخیره می‌شود)
 - `SESSION_COOKIE_SECURE=1` — اگر پشت HTTPS سرو می‌کنید
 
@@ -156,7 +156,7 @@ i18n.py           دیکشنری ترجمه (fa/en)
 llm_report.py     گزارش هوشمند (LLM + خروجی HTML/Word)
 seed_demo.py      داده نمایشی (با فلگ --yes)
 reset_password.py بازنشانی رمز از CLI
-run.bat           اجرای یک‌دستوری ویندوز (پورت 5040)
+run.bat           اجرای یک‌دستوری ویندوز (پورت 5005)
 run.sh            اجرای یک‌دستوری لینوکس/مک
 templates/        قالب‌های Jinja2 (RTL)
 static/           استایل و JS دست‌نویس (datepicker.js = انتخابگر تاریخ جلالی)
@@ -171,7 +171,7 @@ instance/         کلید/session (خودکار)
 1. **زمان تهران = UTC+3:30 ثابت** (ایران از ۱۴۰۱ ساعت تابستانی را حذف کرده). مطابق صورت‌مسئله.
 2. **حذف task** هم لاگ‌های آن را حذف می‌کند (اتمیک). هیچ مسیر جداگانه‌ای برای ویرایش/حذف ورودی‌های پیشرفت وجود ندارد — append-only واقعی.
 3. محدودیت نرخ ورود در حافظه است (با restart پاک می‌شود)؛ برای نصب جدی پشت reverse-proxy توصیه می‌شود.
-4. سرور Flask توسعه است؛ برای deployment جدی از `waitress` (ویندوز) استفاده کنید: `pip install waitress && waitress-serve --port=5040 app:app`.
+4. سرور Flask توسعه است؛ برای deployment جدی از `waitress` (ویندوز) استفاده کنید: `pip install waitress && waitress-serve --port=5005 app:app`.
 5. فونت: فونت‌آفلاین Vazirmatn bundle نشده؛ از stack فونت سیستمی استفاده می‌شود (Vazirmatn/Vazir/IRANSans/Tahoma…). اگر می‌خواهید، فایل `Vazirmatn.woff2` را در `static/fonts/` بگذارید.
 6. **رمز پیش‌فرض `admin/abcd/1234` را حتماً تغییر دهید.** بنر هشدار بعد از ورود نمایش داده می‌شود.
    (نسخه‌های قدیمی با کاربر `abcd` ساخته شده‌اند؛ با اولین اجرا به‌طور خودکار به `admin` تغییر نام می‌خورد.)

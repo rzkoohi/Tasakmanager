@@ -1,12 +1,12 @@
 @echo off
 rem ============================================================
 rem  Team Task Manager - one-command launcher for Windows
-rem  Serves on http://localhost:5040  (set PORT to change)
+rem  Serves on http://localhost:5005  (set PORT to change)
 rem ============================================================
 chcp 65001 >nul
 setlocal EnableExtensions
 set PYTHONUTF8=1
-if "%PORT%"=="" set PORT=5040
+if "%PORT%"=="" set PORT=5005
 cd /d "%~dp0"
 
 rem --- Find a Python 3 launcher: py -3 first, then python ---
