@@ -443,6 +443,7 @@ a.tile-link:hover{transform:translateY(-3px); box-shadow:var(--shadow-lg); text-
 .dp-day.selected{background:var(--primary); color:#fff; font-weight:800}
 .dp-day.friday{color:var(--red-text)}
 .dp-day.empty{visibility:hidden}
+.dp-day.dp-disabled{opacity:.3; cursor:not-allowed; text-decoration:line-through}
 .dp-foot{display:flex; justify-content:space-between; margin-top:.55rem; border-top:1px solid var(--glass-border); padding-top:.55rem}
 
 /* ================= Responsive ================= */

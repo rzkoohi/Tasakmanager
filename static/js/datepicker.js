@@ -88,6 +88,9 @@
     wrap.appendChild(panel);
 
     var todayJ = j2dInfo({year:new Date().getFullYear(),month:new Date().getMonth()+1,day:new Date().getDate()});
+    var todayJdn = j2d(todayJ.jy, todayJ.jm, todayJ.jd);
+    // data-no-past="1" on the input disables choosing past days
+    var noPast = input.getAttribute("data-no-past") === "1";
     var view = { jy: todayJ.jy, jm: todayJ.jm };
     var selected = null; // {jy,jm,jd}
     var focusDay = null;
@@ -118,7 +121,10 @@
         if (d===todayJ.jd && view.jy===todayJ.jy && view.jm===todayJ.jm) cls += " today";
         if (selected && selected.jy===view.jy && selected.jm===view.jm && selected.jd===d) cls += " selected";
         if (((startIdx + d - 1) % 7) === 6) cls += " friday";
-        html += '<button type="button" class="'+cls+'" data-day="'+d+'" tabindex="'+(d===1?"0":"-1")+'" aria-label="'+digits(d)+" "+months[view.jm-1]+'">'+digits(d)+"</button>";
+        // disable past days when this picker requires a future/today date
+        var dayJdn = j2d(view.jy, view.jm, d);
+        var disabled = (noPast && dayJdn < todayJdn);
+        html += '<button type="button" class="'+cls+(disabled?' dp-disabled':'')+'" data-day="'+d+'"'+(disabled?' disabled':'')+' tabindex="'+(d===1?"0":"-1")+'" aria-label="'+digits(d)+" "+months[view.jm-1]+'">'+digits(d)+"</button>";
       }
       html += "</div>";
       html += '<div class="dp-foot">' +

@@ -14,8 +14,8 @@
                value="{{ task.title if task else '' }}">
       </div>
       <div class="form-field form-field-wide">
-        <label class="field-label" for="f-desc">{{ t('description') }}</label>
-        <textarea class="input" id="f-desc" name="description" dir="auto" rows="4">{{ task.description if task else '' }}</textarea>
+        <label class="field-label" for="f-desc">{{ t('description') }} *</label>
+        <textarea class="input" id="f-desc" name="description" dir="auto" rows="4" required>{{ task.description if task else '' }}</textarea>
       </div>
       <div class="form-field">
         <label class="field-label" for="f-priority">{{ t('priority') }}</label>
@@ -26,10 +26,10 @@
         </select>
       </div>
       <div class="form-field">
-        <label class="field-label" for="f-due-display">{{ t('due_date') }}</label>
+        <label class="field-label" for="f-due-display">{{ t('due_date') }} *</label>
         <input type="hidden" name="due_date" id="f-due"
                value="{{ task.due_date if task and task.due_date else '' }}">
-        <input class="input datepicker-input" id="f-due-display" readonly
+        <input class="input datepicker-input" id="f-due-display" readonly data-no-past="1"
                dir="rtl" placeholder="{{ t('pick_date') }}"
                data-jalali-picker
                data-lang="{{ L }}"

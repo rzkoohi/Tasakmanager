@@ -414,10 +414,17 @@ def fmt_dt(dt_iso, lang="fa"):
     return jalali.format_datetime(jalali.parse_iso_dt(dt_iso), lang)
 
 
-def parse_due_date(form):
+def parse_due_date(form, require_future=False):
+    """Parse the due-date field.
+
+    Returns None when empty, False when invalid, or the ISO date string.
+    With require_future=True an empty date or a date before today (Tehran)
+    is treated as invalid (False) - used for new tasks: every task needs a
+    real end date, and it must be in the future.
+    """
     raw = normalize_digits((form.get("due_date") or "").strip())
     if not raw:
-        return None
+        return False if require_future else None
     try:
         parsed = date.fromisoformat(raw)
     except ValueError:
@@ -425,7 +432,27 @@ def parse_due_date(form):
     # Gregorian sanity range (covers Jalali 1200..1700)
     if parsed.year < 1900 or parsed.year > 2200:
         return False
+    if require_future and parsed < jalali.tehran_now().date():
+        return False
     return parsed.isoformat()
+
+
+def task_form_errors(form):
+    """Validate title/description/due-date for task create forms.
+    Returns (title, description, due_iso_or_None, error_key_or_None).
+    Rules: title required; description required; due date required and
+    must NOT be in the past (today or later is allowed) so every task
+    has a meaningful end date."""
+    title = (form.get("title") or "").strip()
+    description = (form.get("description") or "").strip()
+    if not title:
+        return title, description, None, "required_field"
+    if not description:
+        return title, description, None, "description_required"
+    due = parse_due_date(form, require_future=True)
+    if due is False:
+        return title, description, None, "due_date_required_future"
+    return title, description, due, None
 
 
 # ----------------------------------------------------------------- the app
@@ -946,14 +973,10 @@ def create_app(test_config=None):
     @admin_required
     def admin_task_new():
         if request.method == "POST":
-            title = (request.form.get("title") or "").strip()
-            if not title:
-                flash(translate("required_field"), "error")
+            title, description, due, err = task_form_errors(request.form)
+            if err:
+                flash(translate(err), "error")
             else:
-                due = parse_due_date(request.form)
-                if due is False:
-                    flash(translate("invalid_due_date"), "error")
-                    due = None
                 priority = request.form.get("priority") or "medium"
                 if priority not in PRIORITIES:
                     priority = "medium"
@@ -970,7 +993,7 @@ def create_app(test_config=None):
                     "INSERT INTO tasks (title, description, priority, status,"
                     " due_date, assigned_to, created_by, created_at, updated_at)"
                     " VALUES (?,?,?,?,?,?,?,?,?)",
-                    (title, (request.form.get("description") or "").strip(),
+                    (title, description,
                      priority, "todo", due, assigned,
                      current_user()["id"], now_iso(), now_iso()))
                 add_update(cur.lastrowid, current_user()["id"], "created", title)
@@ -991,20 +1014,28 @@ def create_app(test_config=None):
         task = get_visible_task(task_id, current_user())
         if request.method == "POST":
             title = (request.form.get("title") or "").strip()
+            description = (request.form.get("description") or "").strip()
             if not title:
                 flash(translate("required_field"), "error")
+            elif not description:
+                flash(translate("description_required"), "error")
             else:
-                due = parse_due_date(request.form)
+                # Edit: keep the existing due date if the form leaves it
+                # empty/invalid; only replace with a valid future date.
+                due = parse_due_date(request.form, require_future=True)
                 if due is False:
-                    flash(translate("invalid_due_date"), "error")
-                    due = task["due_date"]
+                    due = task["due_date"] or parse_due_date(
+                        request.form, require_future=False) or None
+                    if due is None:
+                        flash(translate("due_date_required_future"), "error")
+                        due = task["due_date"]
                 priority = request.form.get("priority") or task["priority"]
                 if priority not in PRIORITIES:
                     priority = task["priority"]
                 execute(
                     "UPDATE tasks SET title=?, description=?, priority=?,"
                     " due_date=?, updated_at=? WHERE id=?",
-                    (title, (request.form.get("description") or "").strip(),
+                    (title, description,
                      priority, due, now_iso(), task_id))
                 flash(translate("task_updated"), "success")
                 return redirect(url_for("admin_task_detail", task_id=task_id))
@@ -1203,14 +1234,10 @@ def create_app(test_config=None):
         if user["role"] == "admin":
             return redirect(url_for("admin_task_new"))
         if request.method == "POST":
-            title = (request.form.get("title") or "").strip()
-            if not title:
-                flash(translate("required_field"), "error")
+            title, description, due, err = task_form_errors(request.form)
+            if err:
+                flash(translate(err), "error")
             else:
-                due = parse_due_date(request.form)
-                if due is False:
-                    flash(translate("invalid_due_date"), "error")
-                    due = None
                 priority = request.form.get("priority") or "medium"
                 if priority not in PRIORITIES:
                     priority = "medium"
@@ -1218,7 +1245,7 @@ def create_app(test_config=None):
                     "INSERT INTO tasks (title, description, priority, status,"
                     " due_date, assigned_to, created_by, created_at, updated_at)"
                     " VALUES (?,?,?,?,?,?,?,?,?)",
-                    (title, (request.form.get("description") or "").strip(),
+                    (title, description,
                      priority, "todo", due, user["id"], user["id"],
                      now_iso(), now_iso()))
                 add_update(cur.lastrowid, user["id"], "created", title)
