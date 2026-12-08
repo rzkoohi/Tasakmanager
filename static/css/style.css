@@ -1,57 +1,58 @@
 /* ================================================================
-   Team Task Manager — modern, calm, readable design system
-   Airy neutral canvas, soft indigo accent, generous spacing,
-   gentle semantic colors that never shout. Easy on the eyes.
+   Team Task Manager — "quiet luxury" minimal design
+   Porcelain neutrals, ink text, one jewel accent used sparingly,
+   elegant white cards, soft layered depth, refined type.
    ================================================================ */
 :root{
-  --bg:#f0f2f5;            /* tinted canvas - gives cards real depth */
+  --bg:#f4f5f7;            /* porcelain canvas */
   --surface:#ffffff;
-  --surface-2:#f7f8fa;     /* subtle inset tint */
-  --surface-3:#eef0f4;
+  --surface-2:#f1f3f6;     /* soft inset */
+  --surface-3:#e9ecf1;
   --glass:var(--surface);
   --glass-strong:var(--surface);
-  --line:#dfe2e8;          /* visible but soft hairline */
-  --line-soft:#e8ebf0;
+  --line:#e5e8ec;          /* elegant hairline */
+  --line-soft:#edf0f3;
   --glass-border:var(--line);
   --hairline:var(--line-soft);
-  --text:#1c2333;          /* rich dark, not pure black */
-  --muted:#6b7280;
-  --primary:#6366f1;       /* vibrant but not neon - confident accent */
-  --primary-2:#4f46e5;
-  --primary-soft:#eef2ff;  /* indigo wash for active states */
+  --text:#14171f;          /* rich ink */
+  --muted:#6a7280;
+  --primary:#4f46e5;       /* refined indigo - the single jewel accent */
+  --primary-2:#4338ca;
+  --primary-soft:#eef2ff;
   --primary-line:#c7d2fe;
-  --accent-grad:linear-gradient(135deg,#6366f1,#8b5cf6);
-  /* semantic colors with real presence */
+  --accent-grad:linear-gradient(135deg,#4f46e5,#7c3aed);
+  /* restrained semantic colors */
   --green:#059669; --green-bg:#ecfdf5; --green-line:#a7f3d0;
-  --red:#dc2626;   --red-bg:#fef2f2;   --red-line:#fecaca;
+  --red:#e11d48;   --red-bg:#fff1f2;   --red-line:#fecdd3;
   --orange:#d97706; --orange-bg:#fffbeb; --orange-line:#fde68a;
   --blue-bg:var(--primary-soft);
   --violet:#7c3aed; --violet-bg:#f5f3ff; --violet-line:#ddd6fe;
-  --shadow:0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
-  --shadow-lg:0 10px 30px rgba(0,0,0,.08), 0 4px 10px rgba(0,0,0,.04);
-  --radius:14px; --radius-sm:9px;
+  /* soft layered shadows - premium depth, not hard borders */
+  --shadow:0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.06);
+  --shadow-lg:0 12px 32px rgba(16,24,40,.10), 0 4px 12px rgba(16,24,40,.05);
+  --radius:16px; --radius-sm:10px;
   --blur:none;
 }
 [data-theme="dark"]{
-  --bg:#0f1117;            /* deep but not pure black */
-  --surface:#1a1d27;
-  --surface-2:#21252f;
-  --surface-3:#2a2f3b;
+  --bg:#0c0e13;            /* deep charcoal, not pure black */
+  --surface:#151821;
+  --surface-2:#1b1f2a;
+  --surface-3:#232836;
   --glass:var(--surface);
   --glass-strong:var(--surface);
-  --line:#2e3440; --line-soft:#252a35;
+  --line:#262c3a; --line-soft:#1f2430;
   --glass-border:var(--line);
   --hairline:var(--line-soft);
-  --text:#e5e7eb; --muted:#9ca3af;
-  --primary:#818cf8; --primary-2:#a5b4fc; --primary-soft:#1e2245; --primary-line:#374180;
+  --text:#eceef2; --muted:#8b93a3;
+  --primary:#818cf8; --primary-2:#a5b4fc; --primary-soft:#1c2140; --primary-line:#333c66;
   --accent-grad:linear-gradient(135deg,#818cf8,#a78bfa);
-  --green:#34d399; --green-bg:#0d2e20; --green-line:#1a5c3a;
-  --red:#f87171;  --red-bg:#351515;  --red-line:#6b2020;
-  --orange:#fbbf24; --orange-bg:#302408; --orange-line:#6b4c0a;
+  --green:#34d399; --green-bg:#0d2b1e; --green-line:#1c5c3c;
+  --red:#fb7185;  --red-bg:#331318;  --red-line:#63222c;
+  --orange:#fbbf24; --orange-bg:#2e2309; --orange-line:#63490e;
   --blue-bg:var(--primary-soft);
-  --violet:#a78bfa; --violet-bg:#261d42; --violet-line:#4c3a80;
-  --shadow:0 1px 3px rgba(0,0,0,.4), 0 1px 2px rgba(0,0,0,.3);
-  --shadow-lg:0 10px 30px rgba(0,0,0,.5), 0 4px 10px rgba(0,0,0,.3);
+  --violet:#a78bfa; --violet-bg:#241c40; --violet-line:#463577;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 1px 3px rgba(0,0,0,.3);
+  --shadow-lg:0 12px 32px rgba(0,0,0,.5), 0 4px 12px rgba(0,0,0,.35);
 }
 *{box-sizing:border-box}
 html{font-size:16px}
@@ -66,8 +67,8 @@ body{
 }
 a{color:var(--primary); text-decoration:none}
 a:hover{text-decoration:underline}
-h1{font-size:1.5rem; margin:0; font-weight:800; letter-spacing:-.02em; line-height:1.3}
-h2{font-size:1rem; font-weight:700; letter-spacing:-.01em}
+h1{font-size:1.55rem; margin:0; font-weight:800; letter-spacing:-.03em; line-height:1.25}
+h2{font-size:1rem; font-weight:700; letter-spacing:-.02em}
 /* numerals always align in columns */
 .tile-num,.donut-num,.hbar-count,.page-btn,.recent-meta,.side-task-due,.timeline-time{font-variant-numeric:tabular-nums}
 .container{width:100%; max-width:1180px; margin:0 auto; padding:1.6rem 1.1rem 3rem; flex:1}
@@ -81,9 +82,10 @@ h2{font-size:1rem; font-weight:700; letter-spacing:-.01em}
 .card,.tile,.board-col,.topbar,.dp-panel,.login-card{
   background:var(--surface);
   border:1px solid var(--line);
+  box-shadow:var(--shadow);
 }
-.card{border-radius:var(--radius); padding:1.15rem 1.3rem; margin-bottom:1rem}
-.card-title{margin:0 0 .7rem; font-size:.95rem; font-weight:700; letter-spacing:-.01em}
+.card{border-radius:var(--radius); padding:1.25rem 1.4rem; margin-bottom:1.1rem; box-shadow:var(--shadow)}
+.card-title{margin:0 0 .8rem; font-size:.95rem; font-weight:700; letter-spacing:-.02em}
 
 /* ================= Topbar ================= */
 .topbar{border-radius:0; border-top:none; border-inline:none; position:sticky; top:0; z-index:50; margin-bottom:0;
@@ -136,32 +138,30 @@ textarea.input{resize:vertical}
 select.input{cursor:pointer}
 
 /* ================= Tiles ================= */
-/* ================= Stat ledger (the memorable element) =================
-   Tinted cells with colored numerals - instant scanability. */
-.tiles{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:.7rem; margin-bottom:1.2rem}
-.tile{padding:1rem 1.15rem; text-align:start; position:relative; border-radius:var(--radius);
-  border:1px solid var(--line); box-shadow:var(--shadow); transition:transform .2s ease, box-shadow .2s ease}
+/* ================= Stat cards (the memorable element) =================
+   Elegant white cards, soft shadow, a thin colored top rule +
+   colored numeral. Minimal but each metric reads instantly. */
+.tiles{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:.9rem; margin-bottom:1.3rem}
+.tile{padding:1.1rem 1.2rem; text-align:start; position:relative; border-radius:var(--radius);
+  background:var(--surface); border:1px solid var(--line); box-shadow:var(--shadow);
+  overflow:hidden; transition:transform .2s ease, box-shadow .2s ease}
+/* thin colored top rule = the only decoration per card */
+.tile::before{content:""; position:absolute; inset-inline-start:0; inset-inline-end:0; top:0; height:3px}
+.tile:nth-child(1)::before{background:var(--primary)}
+.tile:nth-child(2)::before{background:var(--orange)}
+.tile:nth-child(3)::before{background:var(--green)}
+.tile:nth-child(4)::before{background:var(--red)}
+.tile:nth-child(5)::before{background:#f97316}
 a.tile-link{display:block; color:inherit; text-decoration:none}
-a.tile-link:hover{transform:translateY(-2px); box-shadow:var(--shadow-lg); text-decoration:none}
-/* each cell gets a subtle tinted background + colored number */
-.tile:nth-child(1){background:linear-gradient(135deg,#eef2ff,#e0e7ff); border-color:#c7d2fe}
-.tile:nth-child(2){background:linear-gradient(135deg,#fffbeb,#fef3c7); border-color:#fde68a}
-.tile:nth-child(3){background:linear-gradient(135deg,#ecfdf5,#d1fae5); border-color:#a7f3d0}
-.tile:nth-child(4){background:linear-gradient(135deg,#fef2f2,#fee2e2); border-color:#fecaca}
-.tile:nth-child(5){background:linear-gradient(135deg,#fff7ed,#ffedd5); border-color:#fed7aa}
-.tile-num{font-size:2rem; font-weight:800; line-height:1.15; letter-spacing:-.02em}
-.tile:nth-child(1) .tile-num{color:#4338ca}
-.tile:nth-child(2) .tile-num{color:#b45309}
-.tile:nth-child(3) .tile-num{color:#047857}
-.tile:nth-child(4) .tile-num{color:#b91c1c}
-.tile:nth-child(5) .tile-num{color:#c2410c}
-.tile-label{font-size:.78rem; font-weight:700; margin-top:.15rem; opacity:.75}
-.tile:nth-child(1) .tile-label{color:#4338ca}
-.tile:nth-child(2) .tile-label{color:#b45309}
-.tile:nth-child(3) .tile-label{color:#047857}
-.tile:nth-child(4) .tile-label{color:#b91c1c}
-.tile:nth-child(5) .tile-label{color:#c2410c}
-.tiles-hint{text-align:center; margin:-.6rem 0 1.1rem; font-size:.76rem; color:var(--muted)}
+a.tile-link:hover{transform:translateY(-3px); box-shadow:var(--shadow-lg); text-decoration:none}
+.tile-num{font-size:2.1rem; font-weight:800; line-height:1.1; letter-spacing:-.03em; color:var(--text)}
+.tile:nth-child(1) .tile-num{color:var(--primary)}
+.tile:nth-child(2) .tile-num{color:var(--orange)}
+.tile:nth-child(3) .tile-num{color:var(--green)}
+.tile:nth-child(4) .tile-num{color:var(--red)}
+.tile:nth-child(5) .tile-num{color:#ea580c}
+.tile-label{font-size:.78rem; font-weight:600; margin-top:.25rem; color:var(--muted)}
+.tiles-hint{text-align:center; margin:-.7rem 0 1.2rem; font-size:.76rem; color:var(--muted)}
 
 .btn-label{margin-inline-start:.3rem; font-size:.78rem}
 @media (max-width:700px){.btn-label{display:none}}
